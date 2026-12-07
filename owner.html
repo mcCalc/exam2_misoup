@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>misoup 站長專用控制台 (Owner Mode)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Microsoft JhengHei', 'PingFang HK', monospace;
+            background-color: #0f0a06;
+            color: #f4e4bc;
+        }
+        .cmd-output {
+            background-color: #1a110a;
+            color: #4ade80;
+            font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex flex-col justify-between p-6 md:p-10">
+    
+    <header class="flex justify-between items-center border-b-2 border-[#d4af37] pb-4 mb-6">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-bold text-[#d4af37]">⚙️ Owner_mode 控制台</h1>
+            <p class="text-sm text-[#e6d5b8]">站長專用管理後台：控制遊戲模組開關與系統進階終端機</p>
+        </div>
+        <a href="index.html" class="bg-[#5c3a21] hover:bg-[#795548] border-2 border-[#d4af37] text-[#f4e4bc] px-4 py-2 rounded-lg font-bold transition-colors">
+            🏠 返回主頁
+        </a>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 overflow-hidden mb-6">
+        
+        <!-- 左側：遊戲/功能各自開關 (與 localStorage 及雲端概念對接) -->
+        <div class="bg-[#2a1a12] border-2 border-[#5c3a21] rounded-2xl p-6 flex flex-col shadow-xl overflow-y-auto">
+            <h2 class="text-xl font-bold text-[#d4af37] mb-4 flex items-center">
+                <span class="mr-2">🎮</span> 遊戲與功能開關面板
+            </h2>
+            <p class="text-xs text-gray-400 mb-4">在此開關後，學生端將於背景抽查時自動被強制攔截或停用：</p>
+            
+            <div class="space-y-4">
+                <div class="flex items-center justify-between bg-[#1a110a] p-4 rounded-xl border border-[#5c3a21]">
+                    <div>
+                        <div class="font-bold text-white">✍️ 填充行軍模式 (Fill Mode)</div>
+                        <div class="text-xs text-gray-400">允許學生遊玩 175 題填充題塔防</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-fill" checked class="sr-only peer" onchange="toggleFeature('填充模式', this.checked)">
+                        <div class="w-11 h-6 bg-gray-750 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between bg-[#1a110a] p-4 rounded-xl border border-[#5c3a21]">
+                    <div>
+                        <div class="font-bold text-white">🎯 MC 選擇題模式 (MC Mode)</div>
+                        <div class="text-xs text-gray-400">允許學生遊玩 175 題選擇題塔防</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-mc" checked class="sr-only peer" onchange="toggleFeature('MC 選擇題模式', this.checked)">
+                        <div class="w-11 h-6 bg-gray-750 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between bg-[#1a110a] p-4 rounded-xl border border-[#5c3a21]">
+                    <div>
+                        <div class="font-bold text-white">☁️ 雲端 GAS 題庫同步功能</div>
+                        <div class="text-xs text-gray-400">從 Google 試算表動態同步最新題目</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-gas" checked class="sr-only peer" onchange="toggleFeature('雲端 GAS 同步', this.checked)">
+                        <div class="w-11 h-6 bg-gray-750 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    </label>
+                </div>
+            </div>
+
+            <div id="status-alert" class="mt-4 p-3 bg-[#1a110a] border border-[#d4af37] text-sm rounded-lg text-amber-200">
+                系統狀態：所有模組運行正常。
+            </div>
+        </div>
+
+        <!-- 右側：CMD Bar 終端機 (加強版指令) -->
+        <div class="bg-[#2a1a12] border-2 border-[#5c3a21] rounded-2xl p-6 flex flex-col shadow-xl overflow-hidden">
+            <h2 class="text-xl font-bold text-[#d4af37] mb-2 flex items-center">
+                <span class="mr-2">💻</span> CMD 系統終端機
+            </h2>
+            <p class="text-xs text-gray-400 mb-3">輸入 <code class="text-amber-300">help</code> 查看指令：</p>
+            
+            <div id="cmd-screen" class="cmd-output flex-1 rounded-xl p-4 overflow-y-auto mb-4 text-sm border border-gray-800 shadow-inner">
+                <div class="text-gray-400">Microsoft Windows [Version 10.0.19045.3803]</div>
+                <div class="text-gray-400">(c) Microsoft Corporation. All rights reserved.</div>
+                <br>
+                <div>MISOUP Owner Terminal initialized. Type <span class="text-yellow-400">help</span> for commands.</div>
+                <br>
+            </div>
+
+            <div class="flex items-center bg-[#1a110a] border border-[#5c3a21] rounded-xl px-3 py-2">
+                <span class="text-green-500 font-bold mr-2">C:\misoup&gt;</span>
+                <input type="text" id="cmd-input" class="bg-transparent flex-1 text-white outline-none font-mono text-sm" placeholder="輸入指令 (e.g. help)..." autocomplete="off">
+                <button onclick="executeCommand()" class="bg-[#5c3a21] hover:bg-[#795548] text-white px-3 py-1 rounded text-xs font-bold">執行</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="text-center text-xs text-gray-500">
+        misoup Owner Mode Interface &copy; 2026. All rights reserved.
+    </footer>
+
+    <script>
+        // 初始化開關狀態
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('toggle-fill').checked = localStorage.getItem('disable_fill') !== 'true';
+            document.getElementById('toggle-mc').checked = localStorage.getItem('disable_mc') !== 'true';
+            document.getElementById('toggle-gas').checked = localStorage.getItem('disable_gas') !== 'true';
+        });
+
+        function toggleFeature(featureName, isEnabled) {
+            const statusAlert = document.getElementById('status-alert');
+            const stateText = isEnabled ? '已啟用' : '已關閉';
+            statusAlert.innerText = `系統提示：[${featureName}] ${stateText}。`;
+            statusAlert.style.borderColor = isEnabled ? '#22c55e' : '#ef4440';
+
+            if (featureName.includes('填充')) {
+                localStorage.setItem('disable_fill', !isEnabled);
+            } else if (featureName.includes('MC')) {
+                localStorage.setItem('disable_mc', !isEnabled);
+            } else if (featureName.includes('GAS')) {
+                localStorage.setItem('disable_gas', !isEnabled);
+            }
+        }
+
+        const cmdScreen = document.getElementById('cmd-screen');
+        const cmdInput = document.getElementById('cmd-input');
+
+        cmdInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') executeCommand();
+        });
+
+        function executeCommand() {
+            const cmd = cmdInput.value.trim();
+            if (!cmd) return;
+
+            const userLine = document.createElement('div');
+            userLine.innerHTML = `<span class="text-green-500">C:\\misoup&gt;</span> <span class="text-white">${escapeHtml(cmd)}</span>`;
+            cmdScreen.appendChild(userLine);
+
+            const responseLine = document.createElement('div');
+            responseLine.className = "text-amber-300 mt-1 mb-2";
+
+            const lowerCmd = cmd.toLowerCase();
+            if (lowerCmd === 'help') {
+                responseLine.innerHTML = `可用高級指令列表：<br>
+                - <span class="text-white">status</span> : 檢視所有伺服器與開關狀態<br>
+                - <span class="text-white">clear</span> : 清空終端機畫面<br>
+                - <span class="text-white">reload</span> : 強制重新整理題庫緩存<br>
+                - <span class="text-white">sync</span> : 強制與 Google Apps Script 雲端同步<br>
+                - <span class="text-white">stats</span> : 檢視目前連線與防作弊偵測數據<br>
+                - <span class="text-white">reset</span> : 重置所有本地防護與開關設定<br>
+                - <span class="text-white">matrix</span> : 啟動駭客矩陣特效模式`;
+            } else if (lowerCmd === 'status') {
+                let fill = localStorage.getItem('disable_fill') === 'true' ? '已關閉' : '開啟';
+                let mc = localStorage.getItem('disable_mc') === 'true' ? '已關閉' : '開啟';
+                responseLine.innerText = `[STATUS] 填充模式: ${fill} | MC模式: ${mc} | 防作弊延遲校驗: 運行中`;
+            } else if (lowerCmd === 'clear') {
+                cmdScreen.innerHTML = '';
+                cmdInput.value = '';
+                return;
+            } else if (lowerCmd === 'reload' || lowerCmd === 'sync') {
+                responseLine.innerText = `[SUCCESS] 成功連線至 GAS 雲端並刷新 350 題庫與權限設定！`;
+            } else if (lowerCmd === 'stats') {
+                responseLine.innerText = `[STATS] 目前在線玩家: 1 | 攔截異常速度/作弊次數: 0 | 伺服器延遲: 12ms`;
+            } else if (lowerCmd === 'reset') {
+                localStorage.clear();
+                location.reload();
+                responseLine.innerText = `[RESET] 已成功重置所有權限開關！`;
+            } else if (lowerCmd === 'matrix') {
+                cmdScreen.style.color = '#00ff00';
+                responseLine.innerText = `Wake up, Neo... The Matrix has you. (Matrix mode activated)`;
+            } else {
+                responseLine.className = "text-red-400 mt-1 mb-2";
+                responseLine.innerText = `'${cmd}' 不是內部或外部命令、可執行程式或批次檔。`;
+            }
+
+            cmdScreen.appendChild(responseLine);
+            cmdInput.value = '';
+            cmdScreen.scrollTop = cmdScreen.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>

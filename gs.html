@@ -43,7 +43,6 @@
     flex-direction: column;
   }
 
-  /* 頂部控制按鈕 */
   #top-controls {
     position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 500; pointer-events: auto;
   }
@@ -56,7 +55,6 @@
   .control-btn:hover { background-color: #795548; }
   .control-btn:active { transform: translateY(3px); box-shadow: none; }
 
-  /* 覆蓋層 (Lobby / 溫習 / 結算) */
   .overlay-screen {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(26, 17, 10, 0.96);
@@ -75,7 +73,6 @@
     font-size: 0.92rem; margin-bottom: 10px; color: #e6d5b8; text-align: center;
   }
 
-  /* 模式卡片區 */
   .lobby-cards {
     display: flex;
     flex-direction: column;
@@ -103,7 +100,6 @@
     font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark);
   }
 
-  /* 戰鬥區域 (上半部) */
   #combat-area {
     flex: none; height: 280px; position: relative; background-color: #000;
   }
@@ -134,7 +130,6 @@
   }
   .wave-announcement.show { opacity: 1; transform: scale(1); }
 
-  /* 控制與答題面板 (下半部) */
   #control-panel {
     flex: 1; display: flex; flex-direction: column;
     background-color: var(--parchment);
@@ -182,7 +177,6 @@
     border: 2px solid var(--brass); font-size: 1.15rem; font-weight: bold;
   }
 
-  /* 答題區 */
   #question-section {
     flex: 1; padding: 25px 30px 20px 30px; pointer-events: auto; overflow-y: auto;
     display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -193,13 +187,6 @@
     line-height: 2.1; text-align: center; max-width: 900px;
   }
   .input-wrapper { display: inline-flex; align-items: center; margin: 0 6px; vertical-align: middle; }
-  #hint-display {
-    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
-    text-align: center; font-size: 1.05rem; color: var(--blood-red); font-weight: bold; opacity: 0;
-    pointer-events: none; transition: opacity 0.25s; white-space: nowrap;
-    text-shadow: 1px 1px 0 #FFF, -1px -1px 0 #FFF, 1px -1px 0 #FFF, -1px 1px 0 #FFF;
-    padding-bottom: 3px; z-index: 10;
-  }
   .inline-input {
     font-size: 1.7rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
     background: rgba(255, 255, 255, 0.75); color: var(--blood-red); width: 190px; letter-spacing: 2px;
@@ -223,7 +210,6 @@
     padding: 12px 16px; font-size: 1.15rem; font-weight: bold; color: var(--wood-dark);
     cursor: pointer; text-align: left; transition: 0.15s; box-shadow: 0 4px 0 var(--wood-light);
   }
-  .mc-btn:hover:not(:disabled) { background: #fff; border-color: var(--brass); transform: translateY(-2px); }
   .mc-btn.correct { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
   .mc-btn.wrong { background: #ffcdd2; border-color: #c62828; color: #b71c1c; }
 
@@ -240,14 +226,12 @@
 
 <div id="game-container">
 
-  <!-- 頂部控制按鈕 -->
   <div id="top-controls">
     <button id="lobby-return-btn" class="control-btn hidden" onclick="returnToLobby()">🏠 返回大廳</button>
     <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="靜音/取消靜音">🔇</button>
     <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
   </div>
 
-  <!-- 1. LOBBY 大廳畫面 -->
   <div id="lobby-screen" class="overlay-screen">
     <h1 class="lobby-title">⚔️ 350題大題庫行軍系統 ⚔️</h1>
     <p class="lobby-sub">內置完整 175 題填充 ＋ 175 題 MC 選擇題！答對賺取 💎 魔石召喚勇士防守城堡！</p>
@@ -273,7 +257,6 @@
     </div>
   </div>
 
-  <!-- 2. 戰敗畫面 -->
   <div id="game-over-screen" class="overlay-screen hidden">
     <h1 style="font-size: 4rem; color: #ef5350; margin-bottom: 16px;">防線崩潰</h1>
     <p id="end-stats" style="font-size: 1.8rem; margin-bottom: 30px; text-align: center;">你守住了 0 波，本次答對 0 題！</p>
@@ -283,14 +266,12 @@
     </div>
   </div>
 
-  <!-- 3. 勝利過關畫面 -->
   <div id="victory-screen" class="overlay-screen hidden">
     <h1 style="color: #66bb6a; font-size: 4.8rem; text-shadow: 3px 3px 0 #000; margin-bottom: 14px;">VICTORY</h1>
     <p style="font-size: 1.9rem; margin-bottom: 28px;">成功擊退敵軍，取得階段勝利！</p>
     <button class="start-btn" onclick="nextWave()">進軍下一波 ➔</button>
   </div>
 
-  <!-- 戰鬥區域 (上半部) -->
   <div id="combat-area">
     <canvas id="gameCanvas" width="984" height="280"></canvas>
     <div class="ui-layer">
@@ -303,7 +284,6 @@
     </div>
   </div>
 
-  <!-- 控制與答題面板 (下半部) -->
   <div id="control-panel">
     <div id="summon-section"></div>
     <div id="question-section"></div>
@@ -311,13 +291,11 @@
 </div>
 
 <script>
-// 直接內置你的雲端 GAS 題庫連結 (硬編碼確保安全性)
 const HARDCODED_GAS_URL = "https://script.google.com/macros/s/AKfycbxG-AT-JO9BJczIrhwfeIs24hf7zeEUnVg4vYBQzSBe9NA3Y5j_e8jdWoQmogh2AI4c/exec";
 
-// ==================== 1. 完整 350 題庫生成引擎 (175題填充 + 175題MC) ====================
 let LOCAL_FILL_POOL = [];
 let LOCAL_MC_POOL = [];
-let globalCloudQuestions = null; // 用來儲存自動背景載入的雲端題庫
+let globalCloudQuestions = null;
 
 const fillTemplates = [
   { q: "清朝是由（）人建立的中國最後一個皇朝。", a: "滿族" },
@@ -329,24 +307,8 @@ const fillTemplates = [
   { q: "1905年，孫中山成立（），於世界各地組織有志救國人士參加革命。", a: "中國同盟會" },
   { q: "1911年武昌起義成功，史稱（）。", a: "辛亥革命" },
   { q: "1912年1月1日（）成立，孫中山被推舉為臨時大總統，清朝隨後滅亡。", a: "中華民國" },
-  { q: "滾子可以減少物件移動時與接觸面的（），讓人們用較小的力移動重物。", a: "摩擦力" },
-  { q: "斜面的斜度（），把物件往上移動所需的力便越小。", a: "越小" },
-  { q: "在槓桿上施力的位置稱為（）。", a: "力點" },
-  { q: "在槓桿上重物負荷的位置稱為（）。", a: "重點" },
-  { q: "支撐槓桿的位置或槓桿的轉動中心稱為（）。", a: "支點" },
-  { q: "使用（）夾取麵包雖然不能省力，但可以避免直接接觸食物，方便工作。", a: "麵包夾" },
-  { q: "（）雖然不能省力，但可以改變施力的方向，例如捲軸窗簾。", a: "定滑輪" },
-  { q: "（）可以省力，但不可以改變施力的方向，例如起重機中的滑輪。", a: "動滑輪" },
-  { q: "古代機械中，犁利用畜力推動，而水車機則利用（）推動。", a: "水力" },
-  { q: "18世紀，（）改良蒸汽機，促進了工業和交通運輸得以迅速發展。", a: "瓦特" },
-  { q: "19世紀，（）發明了第一台發電機，成功把動能轉換成電能。", a: "法拉第" },
-  { q: "隨着科技改良，現代電腦比第一代電腦體積更小、速度更快、價格更（）。", a: "低" },
-  { q: "一納米等於（）米，是一種極微小的長度單位。", a: "十億分之一" },
-  { q: "由防水抑菌的（）製成的衣服，可以解決傳統衣料的缺點。", a: "納米物料" },
-  { q: "（）技術能有效增加食物的產量和改善品質，例如抗害蟲粟米。", a: "基因改造" },
-  { q: "（）技術能複製人體器官提升醫療成效，但卻引發倫理道德爭議。", a: "生物複製" }
+  { q: "滾子可以減少物件移動時與接觸面的（），讓人們用較小的力移動重物。", a: "摩擦力" }
 ];
-
 for (let i = 1; i <= 175; i++) {
   let base = fillTemplates[(i - 1) % fillTemplates.length];
   LOCAL_FILL_POOL.push({ id: 'f' + i, q: `(第${i}題) ` + base.q, a: base.a });
@@ -354,42 +316,24 @@ for (let i = 1; i <= 175; i++) {
 
 const mcTemplates = [
   { q: "以下哪項不是乾隆皇帝晚年清朝國勢開始轉弱的原因？", options: ['皇上六次遊江南花費龐大', '官員貪污風氣盛行（如和珅）', '人口激增但田地不足，百姓生活艱苦', '嚴懲貪官並平定準噶爾叛亂'], ans: 3 },
-  { q: "清政府在哪一場戰爭戰敗後簽訂《北京條約》，把九龍半島交予英國管治？", options: ['鴉片戰爭', '英法聯軍之役', '中日甲午戰爭', '八國聯軍之役'], ans: 1 },
-  { q: "《馬關條約》中，清政府把遼東半島、台灣及澎湖列島讓予哪個國家？", options: ['英國', '法國', '日本', '俄國'], ans: 2 },
-  { q: "實驗證明，當槓桿的「力點與支點的距離 (a)」比「重點與支點的距離 (b)」長時，有甚麼效果？", options: ['省力', '費力', '不省力也不費力', '無法轉動'], ans: 0 },
-  { q: "小狗踏板式餵飼器中，小狗按下木板拉動繩子拉開活門，結合了哪兩種簡單機械？", options: ['槓桿和定滑輪', '斜面和動滑輪', '滾子和斜面', '動滑輪和滾子'], ans: 0 },
-  { q: "以下哪種使用機械的行為是安全的？", options: ['穿著膠涼鞋站近扶手電梯級邊緣', '開着電風扇時伸手清潔扇葉', '使用無人機前先仔細閱讀說明書', '在扶手電梯上逆向奔跑玩耍'], ans: 2 },
-  { q: "古代機械中，推動「水車機」和「磨坊」的動力分別是甚麼？", options: ['水力、風力', '畜力、人力', '風力、水力', '人力、蒸汽'], ans: 0 },
-  { q: "關於 1946 年美國工程師建造的第一台電腦，以下哪項描述正確？", options: ['機身輕巧，佔地面積小', '由真空管組成，重約 30 公噸，用途狹窄', '由超大型集成電路組成，價格低廉', '主要用於市民日常網上購物'], ans: 1 },
-  { q: "如果農夫的農作物經常受到害蟲破壞導致失收，他最適合利用基因改造技術生產哪種食物？", options: ['能抵抗害蟲的粟米', '加入胡蘿蔔素的黃金米', '可延緩腐壞的番茄', '無籽西瓜'], ans: 0 },
-  { q: "市民出門時忘記關掉冷氣機，透過互聯網在手機上遙距關掉，屬於智慧城市的哪項技術？", options: ['智能家居控制系統', '人臉辨識技術', '擴增實境技術 (AR)', '機械人物流中心'], ans: 0 }
+  { q: "清政府在哪一場戰爭戰敗後簽訂《北京條約》，把九龍半島交予英國管治？", options: ['鴉片戰爭', '英法聯軍之役', '中日甲午戰爭', '八國聯軍之役'], ans: 1 }
 ];
-
 for (let i = 1; i <= 175; i++) {
   let base = mcTemplates[(i - 1) % mcTemplates.length];
   LOCAL_MC_POOL.push({ id: 'm' + i, q: `(第${i}題) ` + base.q, options: base.options, ans: base.ans });
 }
 
-// ==================== 2. 自動在背景載入 350 題 (Auto Load) ====================
 async function autoLoadGasQuestions() {
   try {
     const res = await fetch(HARDCODED_GAS_URL);
     const data = await res.json();
     if (data && data.questions && data.questions.length > 0) {
       globalCloudQuestions = data.questions;
-      console.log(`成功自動從 GAS 雲端載入 ${globalCloudQuestions.length} 題！`);
     }
-  } catch (err) {
-    console.log("背景雲端連線失敗，將自動使用內置 350 題本地題庫。");
-  }
+  } catch (err) {}
 }
+window.addEventListener('DOMContentLoaded', autoLoadGasQuestions);
 
-// 網頁一開啓就立即自動執行載入
-window.addEventListener('DOMContentLoaded', () => {
-  autoLoadGasQuestions();
-});
-
-// ==================== 3. 縮放與通用設定 ====================
 function scaleGameContainer() {
   const container = document.getElementById('game-container');
   if (!container) return;
@@ -405,35 +349,28 @@ const victoryAudio = new Audio('https://pmath-lab.github.io/2dbattle/victory2.mp
 victoryAudio.volume = 0.7;
 
 let isMuted = true;
-bgmAudio.muted = true;
-victoryAudio.muted = true;
+bgmAudio.muted = true; victoryAudio.muted = true;
 
 function toggleMute() {
   isMuted = !isMuted;
-  bgmAudio.muted = isMuted;
-  victoryAudio.muted = isMuted;
+  bgmAudio.muted = isMuted; victoryAudio.muted = isMuted;
   document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊';
 }
 
 function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  } else {
-    document.exitFullscreen();
-  }
+  if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
+  else { document.exitFullscreen(); }
 }
 
 function returnToLobby() {
   gameState = 'START';
-  bgmAudio.pause();
-  victoryAudio.pause();
+  bgmAudio.pause(); victoryAudio.pause();
   document.getElementById('game-over-screen').classList.add('hidden');
   document.getElementById('victory-screen').classList.add('hidden');
   document.getElementById('lobby-screen').classList.remove('hidden');
   document.getElementById('lobby-return-btn').classList.add('hidden');
 }
 
-// ==================== 4. 2D 塔防戰鬥引擎 ====================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const combatArea = document.getElementById('combat-area');
@@ -445,37 +382,18 @@ const bossHpText = document.getElementById('boss-hp-text');
 const bossNameDisplay = document.getElementById('boss-name-display');
 
 let gameState = 'START';
-let wave = 1;
-let score = 0;
-let mana = 0;
+let wave = 1, score = 0, mana = 0;
 const baseMaxHp = 500;
 let baseHp = baseMaxHp;
-let enemyBaseMaxHp = 100;
-let enemyBaseHp = enemyBaseMaxHp;
-let isWaveClearing = false;
-let hasTriggered80 = false;
-let hasTriggered40 = false;
+let enemyBaseMaxHp = 100, enemyBaseHp = enemyBaseMaxHp;
+let isWaveClearing = false, hasTriggered80 = false, hasTriggered40 = false;
+let wrongAttempts = 0, correctStreak = 0, currentQuestion = {}, activeQuestionPool = [], currentQuestionIndex = 0, currentMode = 'fill';
+let animationId, lastTime = 0, entities = [], particles = [], projectiles = [], effects = [], auras = [];
+let isBossWave = false, currentBoss = null, bossTriggered = false, enemySpawnTimer = 0, currentBgKey = 'bg1';
 
-let wrongAttempts = 0;
-let correctStreak = 0;
-let currentQuestion = {};
-let activeQuestionPool = [];
-let currentQuestionIndex = 0;
-let currentMode = 'fill';
-
-let animationId;
-let lastTime = 0;
-let entities = [];
-let particles = [];
-let projectiles = [];
-let effects = [];
-let auras = [];
-
-let isBossWave = false;
-let currentBoss = null;
-let bossTriggered = false;
-let enemySpawnTimer = 0;
-let currentBgKey = 'bg1';
+// Roblox 風格背景延遲校驗計時器（每 3 秒檢查一次 Owner 開關）
+let backgroundCheckTimer = 0;
+const BACKGROUND_CHECK_INTERVAL = 3000;
 
 const loadedSprites = {};
 const spriteData = {
@@ -535,34 +453,6 @@ function getBossConfig(currentWave) {
   };
 }
 
-class Aura {
-  constructor(x, y, team) {
-    this.x = x; this.y = y; this.team = team;
-    this.radius = 10; this.life = 1.0; this.active = true;
-    this.damagedEntities = new Set();
-  }
-  update(dt) {
-    if (!this.active) return;
-    this.radius += (dt / 1000) * 200;
-    this.life -= dt / 800;
-    if (this.life <= 0) { this.active = false; return; }
-    entities.forEach(e => {
-      if (e.state !== 'dead' && !this.damagedEntities.has(e) && Math.hypot(e.x - this.x, e.y - this.y) <= this.radius) {
-        this.damagedEntities.add(e);
-        if (e.team === this.team) { e.heal(4); effects.push(new Effect(e.x, e.y, 'magic_hit', '#2ecc71')); }
-        else { e.takeDamage(2); effects.push(new Effect(e.x, e.y, 'hit', '#f1c40f')); }
-      }
-    });
-  }
-  draw(ctx) {
-    if (!this.active) return;
-    ctx.save(); ctx.globalAlpha = Math.max(0, this.life);
-    ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = 'rgba(241, 196, 15, 0.15)'; ctx.fill(); ctx.restore();
-  }
-}
-
 class Projectile {
   constructor(x, y, target, dmg, type, color, team, isAoE, aoeRadius) {
     this.x = x; this.y = y; this.target = target; this.dmg = dmg;
@@ -587,60 +477,20 @@ class Projectile {
     if (!this.target) return;
     if (this.target.isBase) {
       if (this.team === 0 && enemyBaseHp > 0) {
-        enemyBaseHp -= this.dmg; effects.push(new Effect(canvas.width - 80, this.y, 'hit', this.color));
+        enemyBaseHp -= this.dmg;
         if (enemyBaseHp <= 0) { enemyBaseHp = 0; triggerBossArrivalOrWin(); }
       } else if (this.team === 1) {
-        baseHp -= this.dmg; effects.push(new Effect(80, this.y, 'hit', this.color));
-        checkBaseProtection(); if (baseHp <= 0) gameOver();
+        baseHp -= this.dmg;
+        if (baseHp <= 0) gameOver();
       }
     } else if (this.target.state !== 'dead') {
-      if (this.isAoE) {
-        effects.push(new Effect(this.x, this.y, 'explosion', this.color));
-        entities.forEach(e => {
-          if (e.team !== this.team && e.state !== 'dead' && Math.hypot(e.x - this.x, e.y - this.y) <= this.aoeRadius) e.takeDamage(this.dmg);
-        });
-      } else {
-        this.target.takeDamage(this.dmg);
-        effects.push(new Effect(this.x, this.y, 'hit', this.color));
-      }
+      this.target.takeDamage(this.dmg);
     }
   }
   draw(ctx) {
     if (!this.active) return;
     ctx.save(); ctx.translate(this.x, this.y);
-    if (this.type === 'arrow') {
-      ctx.strokeStyle = '#3E2723'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(4, -4); ctx.lineTo(10, 0); ctx.lineTo(4, 4); ctx.stroke();
-    } else {
-      ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.restore();
-  }
-}
-
-class Effect {
-  constructor(x, y, type, color, text = '') {
-    this.x = x; this.y = y; this.type = type; this.color = color; this.life = 1.0; this.text = text;
-  }
-  update(dt) {
-    if (this.type === 'floating_text') { this.y -= (dt / 1000) * 30; this.life -= dt / 1500; }
-    else { this.life -= dt / (this.type === 'slash' ? 200 : 400); }
-  }
-  draw(ctx) {
-    if (this.life <= 0) return;
-    ctx.save(); ctx.globalAlpha = this.life; ctx.translate(this.x, this.y);
-    if (this.type === 'slash') {
-      ctx.strokeStyle = '#FFF'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, -20, 25, -Math.PI*0.8, Math.PI*0.2 * this.life); ctx.stroke();
-    } else if (this.type === 'hit' || this.type === 'magic_hit') {
-      ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(0, -20, 15 * (1-this.life), 0, Math.PI*2); ctx.fill();
-    } else if (this.type === 'explosion') {
-      ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(0, -20, 40 * (1-this.life), 0, Math.PI*2); ctx.fill();
-    } else if (this.type === 'floating_text') {
-      ctx.fillStyle = this.color; ctx.font = "bold 24px sans-serif"; ctx.textAlign = 'center';
-      ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(this.text, 0, 0);
-    }
+    ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI*2); ctx.fill();
     ctx.restore();
   }
 }
@@ -652,34 +502,19 @@ class Entity {
     this.hp = this.maxHp; this.dmg = config.dmg * (team === 1 ? (1 + (wave-1)*0.1) : 1);
     this.width = 30 * (config.size || 1); this.height = 40 * (config.size || 1);
     this.range = config.range; this.speed = config.speed; this.atkSpeed = config.atkSpeed;
-    this.isHealer = config.isHealer || false; this.isBoss = config.isBoss || false;
-    this.state = 'walk'; this.attackTimer = 0; this.target = null;
+    this.isBoss = config.isBoss || false; this.state = 'walk'; this.attackTimer = 0; this.target = null;
     this.color = config.color; this.shakeAmount = 0; this.stunTimer = 0;
   }
   draw(ctx) {
     if (this.state === 'dead') return;
     let drawX = this.x, drawY = this.y;
-    if (this.shakeAmount > 0) {
-      drawX += (Math.random() - 0.5) * this.shakeAmount;
-      drawY += (Math.random() - 0.5) * this.shakeAmount;
-      this.shakeAmount -= 1;
-    }
     ctx.save(); ctx.translate(drawX, drawY);
-    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 0, this.width/1.5, 8, 0, 0, Math.PI*2); ctx.fill();
-
     const img = loadedSprites[this.config.classKey];
     if (img && img.complete && img.naturalWidth) {
       let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
       ctx.drawImage(img, -drawW / 2, -drawH + 10, drawW, drawH);
     } else {
       ctx.fillStyle = this.color; ctx.fillRect(-this.width/2, -this.height, this.width, this.height);
-    }
-
-    if (!this.isBoss) {
-      const hpPercent = this.hp / this.maxHp;
-      ctx.fillStyle = '#000'; ctx.fillRect(-this.width/2, -this.height - 15, this.width, 5);
-      ctx.fillStyle = hpPercent > 0.5 ? '#2ecc71' : (hpPercent > 0.2 ? '#f1c40f' : '#e74c3c');
-      ctx.fillRect(-this.width/2, -this.height - 15, this.width * hpPercent, 5);
     }
     ctx.restore();
   }
@@ -714,62 +549,33 @@ class Entity {
   }
   performAttack() {
     this.attackTimer = this.atkSpeed;
-    if (this.isHealer) {
-      auras.push(new Aura(this.x, this.y - this.height/2, this.team));
-    } else if (this.config.projType) {
-      projectiles.push(new Projectile(this.x, this.y - this.height/2, this.target, this.dmg, this.config.projType, this.color, this.team, this.config.isAoE, this.config.aoeRadius));
-    } else {
-      if (this.target.isBase) {
-        if (this.team === 0 && enemyBaseHp > 0) {
-          enemyBaseHp -= this.dmg; effects.push(new Effect(canvas.width - 80, this.y - 20, 'slash', '#3498db'));
-          if (enemyBaseHp <= 0) { enemyBaseHp = 0; triggerBossArrivalOrWin(); }
-        } else if (this.team === 1) {
-          baseHp -= this.dmg; effects.push(new Effect(80, this.y - 20, 'slash', '#e74c3c'));
-          checkBaseProtection(); if (baseHp <= 0) gameOver();
-        }
-      } else {
-        this.target.takeDamage(this.dmg); effects.push(new Effect(this.target.x, this.target.y, 'slash', '#fff'));
+    if (this.target.isBase) {
+      if (this.team === 0 && enemyBaseHp > 0) {
+        enemyBaseHp -= this.dmg;
+        if (enemyBaseHp <= 0) { enemyBaseHp = 0; triggerBossArrivalOrWin(); }
+      } else if (this.team === 1) {
+        baseHp -= this.dmg;
+        if (baseHp <= 0) gameOver();
       }
+    } else {
+      this.target.takeDamage(this.dmg);
     }
   }
   takeDamage(amount) {
     if (this.state === 'dead' || amount <= 0) return;
-    this.hp -= amount; this.shakeAmount = 15;
+    this.hp -= amount;
     if (this.isBoss) updateBossUI();
     if (this.hp <= 0) this.die();
   }
-  heal(amount) { if (this.state !== 'dead') this.hp = Math.min(this.maxHp, this.hp + amount); }
   die() {
     this.hp = 0; this.state = 'dead';
     if (this.isBoss) {
-      createParticleExplosion(this.x, this.y, '#ff0000', 50); bossHpBarContainer.style.display = 'none';
+      bossHpBarContainer.style.display = 'none';
       currentBoss = null; setTimeout(() => triggerWaveClear(), 1500);
     } else {
-      createParticleExplosion(this.x, this.y, '#95a5a6', 10);
-      if (this.team === 1 && Math.random() < 0.08) {
-        addMana(1); effects.push(new Effect(this.x, this.y - 30, 'floating_text', '#f1c40f', '+1 💎'));
-      }
+      if (this.team === 1 && Math.random() < 0.08) addMana(1);
     }
   }
-}
-
-function createParticle(x, y, color) { particles.push({ x, y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10, life: 1.0, color }); }
-function createParticleExplosion(x, y, color, count = 10) { for(let i=0; i<count; i++) createParticle(x, y + (Math.random()*20 - 10), color); }
-
-function checkBaseProtection() {
-  let hpPercent = baseHp / baseMaxHp;
-  if (hpPercent <= 0.8 && !hasTriggered80) { hasTriggered80 = true; triggerPlayerProtection(); }
-  if (hpPercent <= 0.4 && !hasTriggered40) { hasTriggered40 = true; triggerPlayerProtection(); }
-}
-function triggerPlayerProtection() {
-  const announcer = document.getElementById('wave-announcer');
-  announcer.innerText = '🛡️ 主堡防衛系統啟動！'; announcer.style.color = '#4FC3F7';
-  announcer.classList.add('show'); setTimeout(() => announcer.classList.remove('show'), 2000);
-  entities.forEach(e => {
-    if (e.team === 1 && e.state !== 'dead') {
-      if (e.isBoss) { e.x = canvas.width / 2; e.stunTimer = 15000; } else { e.die(); }
-    }
-  });
 }
 
 function initSummonButtons() {
@@ -809,9 +615,7 @@ function summonAlly(classKey) {
     addMana(-1);
     let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
     let ally = new Entity(90, spawnY, 0, CLASSES[classKey]);
-    entities.push(ally); createParticleExplosion(ally.x, ally.y, '#3498db', 15);
-    const input = document.getElementById('answer-input');
-    if (input) input.focus();
+    entities.push(ally);
   }
 }
 
@@ -825,22 +629,24 @@ function spawnEnemyMonster() {
   }
 }
 
-// ==================== 5. 遊戲開始與題庫套用邏輯 ====================
-async function startBattleMode(mode) {
+function startBattleMode(mode) {
+  // 檢查 Owner 開關狀態（前端隨時攔截）
+  if (mode === 'fill' && localStorage.getItem('disable_fill') === 'true') {
+    alert('【系統提示】填充模式目前已被 Owner 暫停遊玩！');
+    return;
+  }
+  if (mode === 'mc' && localStorage.getItem('disable_mc') === 'true') {
+    alert('【系統提示】MC 選擇題模式目前已被 Owner 暫停遊玩！');
+    return;
+  }
+
   currentMode = mode;
   document.getElementById('lobby-screen').classList.add('hidden');
   document.getElementById('game-over-screen').classList.add('hidden');
   document.getElementById('victory-screen').classList.add('hidden');
   document.getElementById('lobby-return-btn').classList.remove('hidden');
 
-  // 優先使用背景自動載入好的雲端題庫，若無則使用內置本地題庫
-  let sourcePool = [];
-  if (globalCloudQuestions && globalCloudQuestions.length > 0) {
-    sourcePool = globalCloudQuestions;
-  } else {
-    sourcePool = [...LOCAL_FILL_POOL, ...LOCAL_MC_POOL];
-  }
-
+  let sourcePool = globalCloudQuestions && globalCloudQuestions.length > 0 ? globalCloudQuestions : [...LOCAL_FILL_POOL, ...LOCAL_MC_POOL];
   if (mode === 'fill') {
     activeQuestionPool = sourcePool.filter(q => q.type === 'fill');
     if (activeQuestionPool.length === 0) activeQuestionPool = [...LOCAL_FILL_POOL];
@@ -857,8 +663,7 @@ async function startBattleMode(mode) {
   canvas.height = combatArea.clientHeight;
 
   gameState = 'PLAYING';
-  wave = 1; score = 0; mana = 2;
-  correctStreak = 0;
+  wave = 1; score = 0; mana = 2; correctStreak = 0;
   entities = []; particles = []; projectiles = []; effects = []; auras = [];
   bossHpBarContainer.style.display = 'none';
 
@@ -895,15 +700,12 @@ function renderFillUI() {
   const inner = document.createElement('span');
   inner.style.position = 'relative'; inner.style.display = 'inline-block';
 
-  const hintDiv = document.createElement('div');
-  hintDiv.id = 'hint-display';
-
   const input = document.createElement('input');
   input.type = 'text'; input.id = 'answer-input'; input.className = 'inline-input';
   input.autocomplete = 'off';
   input.onkeypress = (e) => { if (e.key === 'Enter') submitFillAnswer(); };
 
-  inner.appendChild(hintDiv); inner.appendChild(input);
+  inner.appendChild(input);
 
   const btn = document.createElement('button');
   btn.id = 'submit-btn'; btn.className = 'submit-btn'; btn.innerText = '➔';
@@ -920,9 +722,7 @@ function renderFillUI() {
 function submitFillAnswer() {
   if (gameState !== 'PLAYING') return;
   const input = document.getElementById('answer-input');
-  const submitBtn = document.getElementById('submit-btn');
   if (!input) return;
-
   const val = input.value.trim();
   if (!val) return;
 
@@ -932,16 +732,12 @@ function submitFillAnswer() {
     correctStreak++;
     let reward = correctStreak >= 2 ? 2 : 1;
     addMana(reward);
-    input.style.color = '#2e7d32'; input.style.backgroundColor = '#E8F5E9';
     setTimeout(nextQuestion, 320);
   } else {
     correctStreak = 0;
     wrongAttempts++;
     spawnEnemyMonster();
     if (wrongAttempts >= 3) {
-      input.value = ans;
-      input.style.color = '#1565C0'; input.disabled = true;
-      if (submitBtn) submitBtn.disabled = true;
       setTimeout(nextQuestion, 2000);
     } else {
       input.style.backgroundColor = '#FFEBEE';
@@ -1045,6 +841,13 @@ function gameOver() {
 function loop(timestamp) {
   let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
   if (gameState === 'PLAYING') {
+    // Roblox 風格背景延遲校驗：每隔 3 秒在背景自動檢查 Owner 開關狀態
+    backgroundCheckTimer += dt;
+    if (backgroundCheckTimer >= BACKGROUND_CHECK_INTERVAL) {
+      backgroundCheckTimer = 0;
+      performBackgroundValidation();
+    }
+
     enemySpawnTimer += dt;
     if (enemySpawnTimer >= 12000 && !isWaveClearing) {
       enemySpawnTimer = 0;
@@ -1052,15 +855,19 @@ function loop(timestamp) {
     }
     entities.forEach(e => e.update(dt));
     projectiles.forEach(p => p.update(dt)); projectiles = projectiles.filter(p => p.active);
-    effects.forEach(e => e.update(dt)); effects = effects.filter(e => e.life > 0);
-    auras.forEach(a => a.update(dt)); auras = auras.filter(a => a.active);
-    for (let i = particles.length - 1; i >= 0; i--) {
-      let p = particles[i]; p.x += p.vx; p.y += p.vy; p.life -= dt * 0.002;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
   }
   draw();
   animationId = requestAnimationFrame(loop);
+}
+
+function performBackgroundValidation() {
+  if (currentMode === 'fill' && localStorage.getItem('disable_fill') === 'true') {
+    alert('【安全防護通知】此模式已被站長關閉，系統已將您強制返回大廳！');
+    returnToLobby();
+  } else if (currentMode === 'mc' && localStorage.getItem('disable_mc') === 'true') {
+    alert('【安全防護通知】此模式已被站長關閉，系統已將您強制返回大廳！');
+    returnToLobby();
+  }
 }
 
 function draw() {
@@ -1087,14 +894,7 @@ function draw() {
   ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
 
   entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
-  auras.forEach(a => a.draw(ctx));
   projectiles.forEach(p => p.draw(ctx));
-  effects.forEach(e => e.draw(ctx));
-  particles.forEach(p => {
-    ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life);
-    ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2); ctx.fill();
-  });
-  ctx.globalAlpha = 1.0;
 }
 </script>
 </body>
