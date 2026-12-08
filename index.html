@@ -3,13 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>misoup 溫習網</title>
+    <title>misoup 溫習網 - RPG 大廳與升級商店</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
             font-family: 'Microsoft JhengHei', 'PingFang HK', sans-serif;
             background-color: #1a110a;
             color: #f4e4bc;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            margin: 0; padding: 0;
+            user-select: none;
         }
         .card-hover {
             transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
@@ -39,9 +44,140 @@
         #menu-btn, #owner-btn {
             z-index: 60;
         }
+        
+        .auth-screen {
+            position: absolute; inset: 0; background: rgba(18, 10, 6, 0.98);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100; color: #fdf6e2; padding: 20px; text-align: center;
+        }
+        .hidden { display: none !important; }
+        .auth-box {
+            background: #fdf6e2; color: #2c1810; border: 4px solid #c59b27;
+            border-radius: 14px; padding: 24px; width: 100%; max-width: 420px;
+            box-shadow: 0 8px 0 #4a2511, 0 10px 20px rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; gap: 14px; text-align: left;
+        }
+        .auth-input {
+            width: 100%; padding: 10px 14px; border: 2px solid #4a2511; border-radius: 8px;
+            font-size: 1.1rem; outline: none; background: #fff; font-weight: bold;
+        }
+        .auth-btn {
+            background: #4a2511; color: #fdf6e2; border: 2px solid #2c1810;
+            padding: 10px; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            text-align: center; box-shadow: 0 4px 0 #2c1810; transition: 0.1s;
+        }
+        .auth-btn:hover { background: #5c3a21; }
+        .auth-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .status-bar {
+            position: fixed; top: 16px; left: 80px; right: 170px; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(74, 37, 17, 0.85); padding: 8px 20px; border-radius: 12px;
+            border: 2px solid #c59b27; z-index: 55; font-weight: bold; font-size: 1.05rem; color: #fdf6e2;
+            backdrop-filter: blur(4px); box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .coin-badge {
+            background: #fff8e7; border: 2px solid #c59b27; padding: 2px 10px; border-radius: 20px;
+            color: #b45309; display: flex; align-items: center; gap: 5px;
+        }
+        .afk-btn {
+            background: #2e7d32; color: white; border: none; padding: 5px 12px; border-radius: 6px;
+            font-size: 0.9rem; cursor: pointer; box-shadow: 0 3px 0 #1b5e20; transition: 0.1s;
+        }
+        .afk-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        /* Shop 專屬樣式 */
+        .shop-modal {
+            position: absolute; inset: 0; background: rgba(18, 10, 6, 0.92);
+            z-index: 120; display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+        .shop-container {
+            width: 100%; max-width: 650px; background: #fdf6e2; color: #2c1810;
+            border: 6px solid #c59b27; border-radius: 16px; display: flex; flex-direction: column;
+            overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+        }
+        .shop-header {
+            background: #4a2511; color: #fdf6e2; padding: 14px 20px; font-size: 1.3rem; font-weight: bold;
+            display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #c59b27;
+        }
+        .shop-body { display: flex; height: 420px; }
+        .shop-sidebar {
+            width: 180px; background: #3e2723; border-right: 3px solid #c59b27; display: flex; flex-direction: column; gap: 8px; padding: 15px 10px;
+        }
+        .shop-tab-btn {
+            background: #5c3a21; color: #fdf6e2; border: 2px solid #c59b27; padding: 12px; border-radius: 8px;
+            font-weight: bold; text-align: center; cursor: pointer; transition: 0.1s;
+        }
+        .shop-tab-btn.active { background: #c59b27; color: #2c1810; box-shadow: inset 0 3px 5px rgba(0,0,0,0.3); }
+        .shop-content { flex: 1; padding: 20px; overflow-y: auto; background: #fff8e7; display: flex; flex-direction: column; gap: 12px; }
+        .shop-item-card {
+            background: #fdf6e2; border: 3px solid #c59b27; border-radius: 10px; padding: 12px 16px;
+            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 0 #4a2511;
+        }
+        .shop-buy-btn {
+            background: #2e7d32; color: white; border: 2px solid #1b5e20; padding: 6px 14px;
+            border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #1b5e20;
+        }
+        .shop-buy-btn:active { transform: translateY(2px); box-shadow: none; }
+        .shop-buy-btn.bought { background: #7f8c8d; border-color: #626567; cursor: not-allowed; box-shadow: none; }
     </style>
 </head>
 <body class="h-screen w-full overflow-hidden m-0 p-0 text-amber-100">
+
+    <!-- 1. 登入 / 註冊畫面 -->
+    <div id="auth-screen" class="auth-screen">
+        <h1 class="text-3xl md:text-4xl font-bold text-[#c59b27] mb-2 drop-shadow">🥣 misoup 溫習網</h1>
+        <p class="text-sm text-[#e6d5b8] mb-6">請先登入或註冊帳戶（首次遊玩自動贈送 3 枚金幣，支援掛機與商店系統！）</p>
+
+        <div class="auth-box">
+            <div>
+                <label class="block font-bold text-sm text-[#2c1810] mb-1">👤 用戶名稱 (Username)</label>
+                <input type="text" id="auth-username" class="auth-input" placeholder="輸入帳戶名稱..." autocomplete="off">
+            </div>
+            <div>
+                <label class="block font-bold text-sm text-[#2c1810] mb-1">🔑 密碼 (Password)</label>
+                <input type="password" id="auth-password" class="auth-input" placeholder="輸入密碼..." autocomplete="off">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 6px;">
+                <button class="auth-btn" style="flex: 1;" onclick="handleLogin()">登入</button>
+                <button class="auth-btn" style="flex: 1; background: #2e7d32;" onclick="handleRegister()">註冊新帳戶</button>
+            </div>
+            <div id="auth-msg" style="font-size: 0.85rem; color: #8b0000; text-align: center; font-weight: bold; min-height: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- 2. 全域狀態列 -->
+    <div id="global-status-bar" class="status-bar hidden">
+        <div>玩家: <span id="player-name-display" style="color: #ffcc00;">Guest</span></div>
+        <div class="coin-badge">
+            <span>🪙 總金幣:</span> <span id="player-coins">0</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 0.85rem;">掛機: <span id="afk-coins-display">0</span> / <span id="afk-max-display">45</span></span>
+            <button class="afk-btn" onclick="claimAfkCoins()">領取獎勵</button>
+        </div>
+        <button onclick="openShop()" style="background: #c59b27; color: #2c1810; border: none; padding: 4px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer;">🛒 商店 (Shop)</button>
+        <button onclick="handleLogout()" style="background: #8b0000; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; cursor: pointer;">登出</button>
+    </div>
+
+    <!-- 3. Shop 彈出視窗 -->
+    <div id="shop-modal" class="shop-modal hidden">
+        <div class="shop-container">
+            <div class="shop-header">
+                <span>🛒 遊戲商店 (Shop)</span>
+                <button onclick="closeShop()" style="background: #8b0000; color: white; border: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ 關閉</button>
+            </div>
+            <div class="shop-body">
+                <div class="shop-sidebar">
+                    <button id="shop-tab-1" class="shop-tab-btn active" onclick="switchShopTab(1)">1 = 角色商店</button>
+                    <button id="shop-tab-2" class="shop-tab-btn" onclick="switchShopTab(2)">2 = 升級商店</button>
+                </div>
+                <div id="shop-content-area" class="shop-content">
+                    <!-- 動態載入商店內容 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 浮動選單按鈕 (左上角) -->
     <button id="menu-btn" aria-label="開啟或關閉目錄" class="fixed top-4 left-4 bg-[#5c3a21] hover:bg-[#795548] border-2 border-[#d4af37] text-[#f4e4bc] rounded-full p-3 shadow-lg flex items-center justify-center transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -49,8 +185,8 @@
         </svg>
     </button>
 
-    <!-- Owner_mode 按鈕 (右上角，開新分頁) -->
-    <a id="owner-btn" href="owner.html" target="_blank" class="fixed top-4 right-4 bg-[#8b0000] hover:bg-[#a91d1d] border-2 border-[#d4af37] text-[#f4e4bc] font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-colors text-sm md:text-base">
+    <!-- Owner_mode 按鈕 (右上角) -->
+    <a id="owner-btn" href="owner.html" target="_blank" class="fixed top-4 right-4 bg-[#8b0000] hover:bg-[#a91d1d] border-2 border-[#d4af37] text-[#f4e4bc] font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-colors text-sm md:text-base" style="text-decoration: none;">
         <span>⚙️</span> Owner_mode
     </a>
 
@@ -70,9 +206,10 @@
                 </ul>
             </div>
             <div class="mb-6">
-                <h3 class="text-lg font-bold text-[#d4af37] mb-3 flex items-center"><span class="mr-2">🛡️</span> 常識科 / 考試溫習</h3>
+                <h3 class="text-lg font-bold text-[#d4af37] mb-3 flex items-center"><span class="mr-2">📚</span> 科目與 RPG 戰鬥</h3>
                 <ul class="space-y-1 pl-2 border-l-2 border-[#d4af37] ml-2">
-                    <li><a href="gs.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded transition-colors">⚔️ 常識: 填充行軍挑戰</a></li>
+                    <li><a href="chinese_fill.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded transition-colors">✍️ 中文: 不供詞填充 & RPG 召喚</a></li>
+                    <li><a href="gs.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded transition-colors">⚔️ 常識: 填充行軍塔防 (召喚解鎖勇士)</a></li>
                 </ul>
             </div>
         </div>
@@ -83,19 +220,27 @@
         <div class="max-w-3xl mx-auto"> 
             <header class="text-center mb-10">
                 <h1 class="text-3xl md:text-5xl font-bold text-[#d4af37] mb-3 drop-shadow">🥣 misoup 溫習網</h1>
-                <p class="text-base text-[#e6d5b8]">請從左上角選單或下方選擇溫習科目，進入塔防挑戰！</p>
+                <p class="text-base text-[#e6d5b8]">答對題目賺取金幣，前往商店解鎖強大 RPG 角色與升級掛機上限！</p>
             </header>
 
             <section class="mb-10">
                 <div class="flex items-center mb-4">
-                    <span class="text-2xl mr-2">🛡️</span>
-                    <h2 class="text-2xl font-bold text-[#d4af37] border-b-4 border-[#5c3a21] pb-1 inline-block">常識與考試溫習</h2>
+                    <span class="text-2xl mr-2">⚔️</span>
+                    <h2 class="text-2xl font-bold text-[#d4af37] border-b-4 border-[#5c3a21] pb-1 inline-block">學科與 RPG 戰鬥挑戰</h2>
                 </div>
                 <div class="flex flex-col space-y-4">
+                    <a href="chinese_fill.html" class="content-link flex items-center justify-between bg-[#f4e4bc] text-[#3e2723] hover:bg-[#fff8e7] rounded-xl px-6 py-5 border-l-8 border-[#8b0000] card-hover shadow-lg">
+                        <div>
+                            <span class="text-xl font-bold flex items-center mb-1"><span class="text-2xl mr-3">✍️</span> 中文: 不供詞填充特訓</span>
+                            <p class="text-sm text-[#5c3a21]">40題不供詞填充特訓，消耗共用金幣召喚已解鎖的 RPG 勇士！</p>
+                        </div>
+                        <span class="text-[#8b0000] font-bold text-base whitespace-nowrap ml-4 bg-white px-3 py-2 rounded-lg border border-[#3e2723]">進入特訓 ➔</span>
+                    </a>
+
                     <a href="gs.html" class="content-link flex items-center justify-between bg-[#f4e4bc] text-[#3e2723] hover:bg-[#fff8e7] rounded-xl px-6 py-5 border-l-8 border-[#2e7d32] card-hover shadow-lg">
                         <div>
-                            <span class="text-xl font-bold flex items-center mb-1"><span class="text-2xl mr-3">⚔️</span> 常識: 填充行軍挑戰</span>
-                            <p class="text-sm text-[#5c3a21]">進入遊戲大廳，挑戰 350 題填充與選擇題行軍防守系統！</p>
+                            <span class="text-xl font-bold flex items-center mb-1"><span class="text-2xl mr-3">🛡️</span> 常識: 填充行軍塔防挑戰</span>
+                            <p class="text-sm text-[#5c3a21]">350題大題庫，預設劍士與盾戰士，其他職業需在商店解鎖！</p>
                         </div>
                         <span class="text-[#2e7d32] font-bold text-base whitespace-nowrap ml-4 bg-white px-3 py-2 rounded-lg border border-[#3e2723]">進入大廳 ➔</span>
                     </a>
@@ -103,7 +248,7 @@
             </section>
 
             <footer class="mt-12 text-center text-[#a1887f] text-sm">
-                <p>準備好迎接考試挑戰了嗎？加油！</p>
+                <p>準備好迎接考試與 RPG 戰鬥挑戰了嗎？加油！</p>
             </footer>
         </div>
     </div>
@@ -114,7 +259,7 @@
             <div id="loading-spinner" class="absolute inset-0 flex items-center justify-center bg-[#1a110a] z-0">
                 <div class="text-center">
                     <div class="w-12 h-12 border-4 border-[#d4af37] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                    <p class="text-[#f4e4bc] font-bold">正在載入行軍大廳...</p>
+                    <p class="text-[#f4e4bc] font-bold">正在載入 RPG 戰鬥系統...</p>
                 </div>
             </div>
             <iframe id="game-frame" class="w-full h-full relative z-10 border-0" src="about:blank" allowfullscreen></iframe>
@@ -122,6 +267,204 @@
     </div>
     
     <script>
+        let currentUser = null;
+        let playerData = {
+            username: '', password: '', coins: 0, afkCoins: 0,
+            unlocked: { mage: false, cleric: false, archer: false },
+            afkLevel: 0 // 0對應45, 1對應60, ..., 7對應200
+        };
+
+        const afkLimits = [45, 60, 75, 90, 105, 130, 150, 200];
+        const afkPrices = [20, 40, 60, 80, 100, 139, 215];
+
+        window.addEventListener('beforeunload', () => { saveUserData(); });
+
+        function saveUserData() {
+          if (!currentUser) return;
+          playerData.coins = Math.max(0, playerData.coins);
+          localStorage.setItem('misoup_user_' + currentUser, JSON.stringify(playerData));
+          localStorage.setItem('misoup_active_user', currentUser);
+        }
+
+        function handleRegister() {
+          const u = document.getElementById('auth-username').value.trim();
+          const p = document.getElementById('auth-password').value.trim();
+          const msg = document.getElementById('auth-msg');
+
+          if (!u || !p) { msg.innerText = "請完整輸入用戶名稱與密碼！"; return; }
+          if (localStorage.getItem('misoup_user_' + u)) { msg.innerText = "此用戶已存在，請直接登入！"; return; }
+
+          playerData = {
+              username: u, password: p, coins: 3, afkCoins: 0,
+              unlocked: { mage: false, cleric: false, archer: false },
+              afkLevel: 0
+          };
+          localStorage.setItem('misoup_user_' + u, JSON.stringify(playerData));
+          
+          currentUser = u;
+          msg.style.color = "#2e7d32";
+          msg.innerText = "註冊成功！系統已贈送 3 枚新手金幣！";
+          setTimeout(enterAppLobby, 800);
+        }
+
+        function handleLogin() {
+          const u = document.getElementById('auth-username').value.trim();
+          const p = document.getElementById('auth-password').value.trim();
+          const msg = document.getElementById('auth-msg');
+
+          if (!u || !p) { msg.innerText = "請完整輸入用戶名稱與密碼！"; return; }
+          const saved = localStorage.getItem('misoup_user_' + u);
+          if (!saved) { msg.innerText = "找不到此帳戶，請先註冊！"; return; }
+
+          const data = JSON.parse(saved);
+          if (data.password !== p) { msg.innerText = "密碼錯誤！"; return; }
+
+          playerData = data;
+          if (!playerData.unlocked) playerData.unlocked = { mage: false, cleric: false, archer: false };
+          if (playerData.afkLevel === undefined) playerData.afkLevel = 0;
+          currentUser = u;
+          enterAppLobby();
+        }
+
+        function handleLogout() {
+          saveUserData();
+          currentUser = null;
+          localStorage.removeItem('misoup_active_user');
+          document.getElementById('global-status-bar').classList.add('hidden');
+          document.getElementById('home-container').classList.add('hidden');
+          document.getElementById('game-view-container').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function enterAppLobby() {
+          document.getElementById('auth-screen').classList.add('hidden');
+          document.getElementById('global-status-bar').classList.remove('hidden');
+          document.getElementById('player-name-display').innerText = currentUser;
+          localStorage.setItem('misoup_active_user', currentUser);
+          updateGlobalUI();
+        }
+
+        // 掛機自動累積
+        setInterval(() => {
+          if (currentUser) {
+            let maxLimit = afkLimits[playerData.afkLevel] || 45;
+            if (playerData.afkCoins < maxLimit) {
+              playerData.afkCoins++;
+              updateGlobalUI();
+            }
+          }
+        }, 10000);
+
+        function claimAfkCoins() {
+          if (playerData.afkCoins > 0) {
+            playerData.coins += playerData.afkCoins;
+            playerData.afkCoins = 0;
+            saveUserData();
+            updateGlobalUI();
+            alert(`成功領取掛機獎勵！現有金幣：${playerData.coins}`);
+          } else {
+            alert("目前沒有累積的掛機獎勵可領取！");
+          }
+        }
+
+        function updateGlobalUI() {
+          document.getElementById('player-coins').innerText = playerData.coins;
+          document.getElementById('afk-coins-display').innerText = playerData.afkCoins;
+          let maxLimit = afkLimits[playerData.afkLevel] || 45;
+          document.getElementById('afk-max-display').innerText = maxLimit;
+        }
+
+        // ==================== Shop 系統邏輯 ====================
+        let currentShopTab = 1;
+
+        function openShop() {
+            document.getElementById('shop-modal').classList.remove('hidden');
+            switchShopTab(1);
+        }
+
+        function closeShop() {
+            document.getElementById('shop-modal').classList.add('hidden');
+            updateGlobalUI();
+        }
+
+        function switchShopTab(tabNum) {
+            currentShopTab = tabNum;
+            document.getElementById('shop-tab-1').classList.toggle('active', tabNum === 1);
+            document.getElementById('shop-tab-2').classList.toggle('active', tabNum === 2);
+            renderShopContent();
+        }
+
+        function renderShopContent() {
+            const area = document.getElementById('shop-content-area');
+            area.innerHTML = '';
+
+            if (currentShopTab === 1) {
+                // 1 = 角色商店 (法師 45, 牧師 50, 弓手 150)
+                const heroes = [
+                    { key: 'mage', name: '法師 (Mage)', price: 45, desc: '強大的遠距魔法攻擊手' },
+                    { key: 'cleric', name: '牧師 (Cleric)', price: 50, desc: '神聖治療與支援後盾' },
+                    { key: 'archer', name: '弓手 (Archer)', price: 150, desc: '超遠距離致命箭擊' }
+                ];
+
+                heroes.forEach(h => {
+                    let isUnlocked = playerData.unlocked[h.key];
+                    let card = document.createElement('div');
+                    card.className = 'shop-item-card';
+                    card.innerHTML = `
+                        <div>
+                            <div style="font-weight: bold; font-size: 1.1rem; color: #8b0000;">${h.name}</div>
+                            <div style="font-size: 0.85rem; color: #5c3a21;">${h.desc} | 價格: ${h.price} 🪙</div>
+                        </div>
+                        <button class="shop-buy-btn ${isUnlocked ? 'bought' : ''}" onclick="buyHero('${h.key}', ${h.price})">
+                            ${isUnlocked ? '已解鎖' : '購買解鎖'}
+                        </button>
+                    `;
+                    area.appendChild(card);
+                });
+            } else {
+                // 2 = 升級商店 (掛機上限升級)
+                let currentLevel = playerData.afkLevel;
+                if (currentLevel < afkPrices.length) {
+                    let nextLimit = afkLimits[currentLevel + 1];
+                    let price = afkPrices[currentLevel];
+                    let card = document.createElement('div');
+                    card.className = 'shop-item-card';
+                    card.innerHTML = `
+                        <div>
+                            <div style="font-weight: bold; font-size: 1.1rem; color: #8b0000;">升級掛機上限 ➔ ${nextLimit} 金幣</div>
+                            <div style="font-size: 0.85rem; color: #5c3a21;">當前上限: ${afkLimits[currentLevel]} | 升級費用: ${price} 🪙</div>
+                        </div>
+                        <button class="shop-buy-btn" onclick="upgradeAfk(${price})">升級上限</button>
+                    `;
+                    area.appendChild(card);
+                } else {
+                    area.innerHTML = `<div style="text-align: center; font-weight: bold; color: #2e7d32; margin-top: 40px;">🎉 你的掛機上限已達最高級 (200 金幣)！</div>`;
+                }
+            }
+        }
+
+        function buyHero(key, price) {
+            if (playerData.unlocked[key]) { alert("此角色已經解鎖過了！"); return; }
+            if (playerData.coins < price) { alert("金幣不足，無法購買！"); return; }
+            playerData.coins -= price;
+            playerData.unlocked[key] = true;
+            saveUserData();
+            updateGlobalUI();
+            renderShopContent();
+            alert("成功解鎖新英雄！");
+        }
+
+        function upgradeAfk(price) {
+            if (playerData.coins < price) { alert("金幣不足，無法升級！"); return; }
+            playerData.coins -= price;
+            playerData.afkLevel++;
+            saveUserData();
+            updateGlobalUI();
+            renderShopContent();
+            alert(`升級成功！當前掛機上限提升至 ${afkLimits[playerData.afkLevel]} 枚金幣！`);
+        }
+
+        // ==================== 頁面導航與 iframe 控制 ====================
         const menuBtn = document.getElementById('menu-btn');
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('overlay');
@@ -153,6 +496,7 @@
         document.querySelectorAll('.content-link').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
+                saveUserData();
                 const url = link.getAttribute('href');
                 homeContainer.classList.add('hidden');
                 gameViewContainer.classList.remove('hidden');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人文與科學：350題大題庫行軍系統</title>
+<title>人文與科學：350題大題庫行軍系統 (解鎖驗證與金幣扣除版)</title>
 <style>
   :root {
     --wood-dark: #3e2723;
@@ -60,49 +60,29 @@
     background: rgba(26, 17, 10, 0.96);
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     z-index: 200; backdrop-filter: blur(5px); pointer-events: auto; color: var(--parchment);
-    padding: 8px 20px;
-    overflow: hidden;
+    padding: 8px 20px; overflow: hidden;
   }
   .hidden { display: none !important; }
 
-  .lobby-title {
-    font-size: 2.2rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark);
-    margin-bottom: 2px; text-align: center;
-  }
-  .lobby-sub {
-    font-size: 0.92rem; margin-bottom: 10px; color: #e6d5b8; text-align: center;
-  }
+  .lobby-title { font-size: 2.2rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 2px; text-align: center; }
+  .lobby-sub { font-size: 0.92rem; margin-bottom: 10px; color: #e6d5b8; text-align: center; }
 
-  .lobby-cards {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
-  }
+  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 520px; margin: 0 auto; }
   .lobby-card {
     background: var(--parchment); color: var(--wood-dark); border: 3px solid var(--brass);
     border-radius: 10px; padding: 8px 14px; text-align: center; cursor: pointer;
     box-shadow: 0 4px 0 var(--wood-light), 0 6px 10px rgba(0,0,0,0.6);
     transition: transform 0.15s; display: flex; flex-direction: column; justify-content: space-between;
-    width: 100%;
-    max-width: 500px;
+    width: 100%; max-width: 500px;
   }
   .lobby-card:hover { transform: translateY(-4px); background: #fff8e7; }
   .lobby-card:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--wood-light); }
   .card-icon { font-size: 2.1rem; margin-bottom: 2px; }
   .card-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 2px; color: var(--blood-red); }
   .card-desc { font-size: 0.82rem; line-height: 1.3; color: var(--wood-light); margin-bottom: 6px; }
-  .card-btn {
-    background: var(--wood-light); color: var(--parchment); padding: 5px; border-radius: 5px;
-    font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark);
-  }
+  .card-btn { background: var(--wood-light); color: var(--parchment); padding: 5px; border-radius: 5px; font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark); }
 
-  #combat-area {
-    flex: none; height: 280px; position: relative; background-color: #000;
-  }
+  #combat-area { flex: none; height: 280px; position: relative; background-color: #000; }
   canvas { display: block; width: 100%; height: 100%; }
   .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -130,18 +110,8 @@
   }
   .wave-announcement.show { opacity: 1; transform: scale(1); }
 
-  #control-panel {
-    flex: 1; display: flex; flex-direction: column;
-    background-color: var(--parchment);
-    border-top: 6px solid var(--wood-light);
-    box-shadow: inset 0 0 30px rgba(139, 69, 19, 0.2);
-    z-index: 10;
-  }
-
-  #summon-section {
-    flex: none; padding: 10px 20px; display: flex; justify-content: center; align-items: center;
-    border-bottom: 4px dashed var(--wood-light); background: rgba(92, 58, 33, 0.1); position: relative; min-height: 102px;
-  }
+  #control-panel { flex: 1; display: flex; flex-direction: column; background-color: var(--parchment); border-top: 6px solid var(--wood-light); box-shadow: inset 0 0 30px rgba(139, 69, 19, 0.2); z-index: 10; }
+  #summon-section { flex: none; padding: 10px 20px; display: flex; justify-content: center; align-items: center; border-bottom: 4px dashed var(--wood-light); background: rgba(92, 58, 33, 0.1); position: relative; min-height: 102px; }
 
   .summon-btn {
     background: var(--wood-light); border: 3px solid var(--wood-dark); border-radius: 6px;
@@ -153,23 +123,15 @@
   .summon-btn:not(.disabled):hover { background: #795548; transform: translateY(-2px); }
   .summon-btn:not(.disabled):active { transform: translateY(4px); box-shadow: none; }
 
-  .summon-icon {
-    width: 100%; height: 100%; background-size: contain; background-position: center bottom;
-    background-repeat: no-repeat; position: absolute; top: 0; left: 0;
-  }
-  .summon-name {
-    position: absolute; bottom: 0; left: 0; width: 100%; font-size: 0.78rem; font-weight: bold;
-    background: rgba(62, 39, 35, 0.85); color: var(--parchment); text-align: center; padding: 2px 0; z-index: 2;
-  }
-  .summon-cost {
-    position: absolute; top: 2px; right: 2px; color: #FFF; background: var(--blood-red);
-    padding: 1px 5px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; z-index: 2;
-  }
+  .summon-icon { width: 100%; height: 100%; background-size: contain; background-position: center bottom; background-repeat: no-repeat; position: absolute; top: 0; left: 0; }
+  .summon-name { position: absolute; bottom: 0; left: 0; width: 100%; font-size: 0.78rem; font-weight: bold; background: rgba(62, 39, 35, 0.85); color: var(--parchment); text-align: center; padding: 2px 0; z-index: 2; }
+  .summon-cost { position: absolute; top: 2px; right: 2px; color: #FFF; background: var(--blood-red); padding: 1px 5px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; z-index: 2; }
+  .lock-badge { position: absolute; inset: 0; background: rgba(0,0,0,0.7); color: #ffcc00; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; font-weight: bold; z-index: 5; text-align: center; }
 
-  .mana-container {
+  .coin-container {
     position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; align-items: center;
     background: rgba(255,255,255,0.85); padding: 6px 16px; border-radius: 12px; border: 3px solid var(--brass);
-    box-shadow: 0 4px 0 var(--wood-light); font-size: 1.45rem; font-weight: bold; color: var(--wood-dark);
+    box-shadow: 0 4px 0 var(--wood-light); font-size: 1.3rem; font-weight: bold; color: #b45309;
   }
   .wave-badge {
     position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
@@ -177,34 +139,19 @@
     border: 2px solid var(--brass); font-size: 1.15rem; font-weight: bold;
   }
 
-  #question-section {
-    flex: 1; padding: 25px 30px 20px 30px; pointer-events: auto; overflow-y: auto;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-  }
-
-  .question-text-inline {
-    display: block; font-size: 1.85rem; color: var(--wood-dark); font-weight: bold;
-    line-height: 2.1; text-align: center; max-width: 900px;
-  }
+  #question-section { flex: 1; padding: 25px 30px 20px 30px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .question-text-inline { display: block; font-size: 1.85rem; color: var(--wood-dark); font-weight: bold; line-height: 2.1; text-align: center; max-width: 900px; }
   .input-wrapper { display: inline-flex; align-items: center; margin: 0 6px; vertical-align: middle; }
   .inline-input {
     font-size: 1.7rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
     background: rgba(255, 255, 255, 0.75); color: var(--blood-red); width: 190px; letter-spacing: 2px;
     text-align: center; outline: none; font-weight: bold; font-family: inherit; border-radius: 6px 0 0 0;
   }
-  .submit-btn {
-    background: var(--health-green); border: none; border-radius: 0 6px 6px 0; color: white;
-    font-size: 1.5rem; font-weight: bold; padding: 4px 16px; cursor: pointer;
-  }
+  .submit-btn { background: var(--health-green); border: none; border-radius: 0 6px 6px 0; color: white; font-size: 1.5rem; font-weight: bold; padding: 4px 16px; cursor: pointer; }
   .submit-btn:active { transform: translateY(2px); }
 
-  .mc-question-title {
-    font-size: 1.55rem; font-weight: bold; color: var(--wood-dark); text-align: center;
-    margin-bottom: 14px; max-width: 880px; line-height: 1.45;
-  }
-  .mc-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 820px;
-  }
+  .mc-question-title { font-size: 1.55rem; font-weight: bold; color: var(--wood-dark); text-align: center; margin-bottom: 14px; max-width: 880px; line-height: 1.45; }
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 820px; }
   .mc-btn {
     background: rgba(255, 255, 255, 0.85); border: 3px solid var(--wood-light); border-radius: 10px;
     padding: 12px 16px; font-size: 1.15rem; font-weight: bold; color: var(--wood-dark);
@@ -227,21 +174,20 @@
 <div id="game-container">
 
   <div id="top-controls">
-    <button id="lobby-return-btn" class="control-btn hidden" onclick="returnToLobby()">🏠 返回大廳</button>
     <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="靜音/取消靜音">🔇</button>
     <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
   </div>
 
   <div id="lobby-screen" class="overlay-screen">
-    <h1 class="lobby-title">⚔️ 350題大題庫行軍系統 ⚔️</h1>
-    <p class="lobby-sub">內置完整 175 題填充 ＋ 175 題 MC 選擇題！答對賺取 💎 魔石召喚勇士防守城堡！</p>
+    <h1 class="lobby-title">⚔️ 常識科行軍塔防防守系統 ⚔️</h1>
+    <p class="lobby-sub">答對題目賺取金幣（答對 1 🪙，連續答對 2 🪙），召喚已解鎖的 RPG 勇士防守城堡！</p>
 
     <div class="lobby-cards">
       <div class="lobby-card" onclick="startBattleMode('fill')">
         <div>
           <div class="card-icon">✍️</div>
-          <div class="card-title">175題 填充行軍</div>
-          <div class="card-desc">句子內嵌填空挑戰！涵蓋歷史、機械、科技及智慧城市全方位 175 題。</div>
+          <div class="card-title">填充行軍挑戰</div>
+          <div class="card-desc">句子內嵌填空挑戰，答對獲得共用金幣。</div>
         </div>
         <div class="card-btn" style="background: var(--health-green);">挑戰填充模式 ➔</div>
       </div>
@@ -249,8 +195,8 @@
       <div class="lobby-card" onclick="startBattleMode('mc')">
         <div>
           <div class="card-icon">🎯</div>
-          <div class="card-title">175題 MC 選擇題行軍</div>
-          <div class="card-desc">四選一極速特訓！完美對應 175 題精選 MC，迎戰魔物首領！</div>
+          <div class="card-title">MC 選擇題行軍挑戰</div>
+          <div class="card-desc">四選一選擇題特訓，迎戰魔物首領！</div>
         </div>
         <div class="card-btn" style="background: #b45309;">挑戰 MC 模式 ➔</div>
       </div>
@@ -262,7 +208,7 @@
     <p id="end-stats" style="font-size: 1.8rem; margin-bottom: 30px; text-align: center;">你守住了 0 波，本次答對 0 題！</p>
     <div style="display: flex; gap: 16px;">
       <button class="start-btn" onclick="startBattleMode(currentMode)">🔄 重新挑戰</button>
-      <button class="start-btn" style="background: var(--wood-dark);" onclick="returnToLobby()">🏠 返回大廳</button>
+      <button class="start-btn" style="background: var(--wood-dark);" onclick="if(window.parent && window.parent.goHome) window.parent.goHome();">🏠 返回大廳</button>
     </div>
   </div>
 
@@ -291,11 +237,35 @@
 </div>
 
 <script>
-const HARDCODED_GAS_URL = "https://script.google.com/macros/s/AKfycbxG-AT-JO9BJczIrhwfeIs24hf7zeEUnVg4vYBQzSBe9NA3Y5j_e8jdWoQmogh2AI4c/exec";
+let currentUsername = localStorage.getItem('misoup_active_user') || 'test';
+
+function getPlayerData() {
+  let data = localStorage.getItem('misoup_user_' + currentUsername);
+  if (data) {
+    try { return JSON.parse(data); } catch(e) {}
+  }
+  return { coins: 0, unlocked: { mage: false, cleric: false, archer: false } };
+}
+
+function savePlayerData(obj) {
+  localStorage.setItem('misoup_user_' + currentUsername, JSON.stringify(obj));
+  if (window.parent && window.parent.updateGlobalUI) {
+    window.parent.updateGlobalUI();
+  }
+}
+
+function getPlayerCoins() {
+  return getPlayerData().coins || 0;
+}
+
+function updatePlayerCoins(newCoins) {
+  let p = getPlayerData();
+  p.coins = Math.max(0, newCoins);
+  savePlayerData(p);
+}
 
 let LOCAL_FILL_POOL = [];
 let LOCAL_MC_POOL = [];
-let globalCloudQuestions = null;
 
 const fillTemplates = [
   { q: "清朝是由（）人建立的中國最後一個皇朝。", a: "滿族" },
@@ -311,7 +281,7 @@ const fillTemplates = [
 ];
 for (let i = 1; i <= 175; i++) {
   let base = fillTemplates[(i - 1) % fillTemplates.length];
-  LOCAL_FILL_POOL.push({ id: 'f' + i, q: `(第${i}題) ` + base.q, a: base.a });
+  LOCAL_FILL_POOL.push({ id: 'f' + i, q: `(第${i}題) ` + base.q, a: base.a, type: 'fill' });
 }
 
 const mcTemplates = [
@@ -320,19 +290,8 @@ const mcTemplates = [
 ];
 for (let i = 1; i <= 175; i++) {
   let base = mcTemplates[(i - 1) % mcTemplates.length];
-  LOCAL_MC_POOL.push({ id: 'm' + i, q: `(第${i}題) ` + base.q, options: base.options, ans: base.ans });
+  LOCAL_MC_POOL.push({ id: 'm' + i, q: `(第${i}題) ` + base.q, options: base.options, ans: base.ans, type: 'mc' });
 }
-
-async function autoLoadGasQuestions() {
-  try {
-    const res = await fetch(HARDCODED_GAS_URL);
-    const data = await res.json();
-    if (data && data.questions && data.questions.length > 0) {
-      globalCloudQuestions = data.questions;
-    }
-  } catch (err) {}
-}
-window.addEventListener('DOMContentLoaded', autoLoadGasQuestions);
 
 function scaleGameContainer() {
   const container = document.getElementById('game-container');
@@ -362,15 +321,6 @@ function toggleFullscreen() {
   else { document.exitFullscreen(); }
 }
 
-function returnToLobby() {
-  gameState = 'START';
-  bgmAudio.pause(); victoryAudio.pause();
-  document.getElementById('game-over-screen').classList.add('hidden');
-  document.getElementById('victory-screen').classList.add('hidden');
-  document.getElementById('lobby-screen').classList.remove('hidden');
-  document.getElementById('lobby-return-btn').classList.add('hidden');
-}
-
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const combatArea = document.getElementById('combat-area');
@@ -382,18 +332,14 @@ const bossHpText = document.getElementById('boss-hp-text');
 const bossNameDisplay = document.getElementById('boss-name-display');
 
 let gameState = 'START';
-let wave = 1, score = 0, mana = 0;
+let wave = 1, score = 0;
 const baseMaxHp = 500;
 let baseHp = baseMaxHp;
 let enemyBaseMaxHp = 100, enemyBaseHp = enemyBaseMaxHp;
-let isWaveClearing = false, hasTriggered80 = false, hasTriggered40 = false;
+let isWaveClearing = false, bossTriggered = false;
 let wrongAttempts = 0, correctStreak = 0, currentQuestion = {}, activeQuestionPool = [], currentQuestionIndex = 0, currentMode = 'fill';
-let animationId, lastTime = 0, entities = [], particles = [], projectiles = [], effects = [], auras = [];
-let isBossWave = false, currentBoss = null, bossTriggered = false, enemySpawnTimer = 0, currentBgKey = 'bg1';
-
-// Roblox 風格背景延遲校驗計時器（每 3 秒檢查一次 Owner 開關）
-let backgroundCheckTimer = 0;
-const BACKGROUND_CHECK_INTERVAL = 3000;
+let animationId, lastTime = 0, entities = [], projectiles = [];
+let isBossWave = false, currentBoss = null, enemySpawnTimer = 0, currentBgKey = 'bg1';
 
 const loadedSprites = {};
 const spriteData = {
@@ -421,25 +367,26 @@ for (const [key, url] of Object.entries(spriteData)) {
   loadedSprites[key].src = url;
 }
 
+// 預設劍士與盾戰士解鎖，法師/牧師/弓手需商店解鎖
 const CLASSES = {
-  'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, isHealer: false, hasSprite: true },
-  'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, isHealer: false, hasSprite: true },
-  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, isHealer: false, hasSprite: true, projType: 'arrow' },
-  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 3000, color: '#f1c40f', size: 0.9, isHealer: true, hasSprite: true, projType: 'magic' },
-  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2700, color: '#9b59b6', size: 1.0, isHealer: false, isAoE: true, aoeRadius: 80, hasSprite: true, projType: 'magic' }
+  'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, defaultUnlocked: true },
+  'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false },
+  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 3000, color: '#f1c40f', size: 0.9, defaultUnlocked: false },
+  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2700, color: '#9b59b6', size: 1.0, defaultUnlocked: false }
 };
 
 const ENEMY_TYPES = [
-  { name: '初級小怪', classKey: 'mo1', hp: 35, dmg: 6, range: 40, speed: 20, atkSpeed: 1650, color: '#2ecc71', size: 0.85, isBoss: false, hasSprite: true },
-  { name: '高級小怪', classKey: 'mo2', hp: 90, dmg: 14, range: 45, speed: 15, atkSpeed: 1950, color: '#e67e22', size: 1.15, isBoss: false, hasSprite: true }
+  { name: '初級小怪', classKey: 'mo1', hp: 35, dmg: 6, range: 40, speed: 20, atkSpeed: 1650, color: '#2ecc71', size: 0.85, isBoss: false },
+  { name: '高級小怪', classKey: 'mo2', hp: 90, dmg: 14, range: 45, speed: 15, atkSpeed: 1950, color: '#e67e22', size: 1.15, isBoss: false }
 ];
 
 const BOSS_DEFINITIONS = {
-  2: { classKey: 'mo2', name: '【魔物首領】', hp: 450, dmg: 18, range: 60, speed: 10, atkSpeed: 3300, color: '#e67e22', size: 2.2, isBoss: true, hasSprite: true },
-  3: { classKey: 'bo2', name: '【暗黑魔靈】', hp: 750, dmg: 26, range: 70, speed: 9, atkSpeed: 3600, color: '#8e44ad', size: 2.4, isBoss: true, hasSprite: true },
-  4: { classKey: 'bo3', name: '【深淵骷髏皇】', hp: 1100, dmg: 34, range: 80, speed: 8, atkSpeed: 3750, color: '#34495e', size: 2.6, isBoss: true, hasSprite: true },
-  5: { classKey: 'bo4', name: '【煉獄巨獸】', hp: 1500, dmg: 42, range: 85, speed: 7, atkSpeed: 4050, color: '#c0392b', size: 2.8, isBoss: true, hasSprite: true },
-  6: { classKey: 'bo5', name: '【毀滅魔神】', hp: 2000, dmg: 50, range: 90, speed: 6, atkSpeed: 4500, color: '#d35400', size: 3.0, isBoss: true, hasSprite: true }
+  2: { classKey: 'mo2', name: '【魔物首領】', hp: 450, dmg: 18, range: 60, speed: 10, atkSpeed: 3300, color: '#e67e22', size: 2.2, isBoss: true },
+  3: { classKey: 'bo2', name: '【暗黑魔靈】', hp: 750, dmg: 26, range: 70, speed: 9, atkSpeed: 3600, color: '#8e44ad', size: 2.4, isBoss: true },
+  4: { classKey: 'bo3', name: '【深淵骷髏皇】', hp: 1100, dmg: 34, range: 80, speed: 8, atkSpeed: 3750, color: '#34495e', size: 2.6, isBoss: true },
+  5: { classKey: 'bo4', name: '【煉獄巨獸】', hp: 1500, dmg: 42, range: 85, speed: 7, atkSpeed: 4050, color: '#c0392b', size: 2.8, isBoss: true },
+  6: { classKey: 'bo5', name: '【毀滅魔神】', hp: 2000, dmg: 50, range: 90, speed: 6, atkSpeed: 4500, color: '#d35400', size: 3.0, isBoss: true }
 };
 
 function getBossConfig(currentWave) {
@@ -453,48 +400,6 @@ function getBossConfig(currentWave) {
   };
 }
 
-class Projectile {
-  constructor(x, y, target, dmg, type, color, team, isAoE, aoeRadius) {
-    this.x = x; this.y = y; this.target = target; this.dmg = dmg;
-    this.type = type; this.color = color; this.team = team;
-    this.speed = 500; this.active = true; this.isAoE = isAoE; this.aoeRadius = aoeRadius;
-  }
-  update(dt) {
-    if (!this.active) return;
-    let targetX = (this.team === 0 ? canvas.width - 80 : 80);
-    let targetY = this.y;
-    if (this.target) {
-      if (this.target.isBase) { targetX = this.team === 0 ? canvas.width - 80 : 80; targetY = this.target.y; }
-      else if (this.target.state !== 'dead') { targetX = this.target.x; targetY = this.target.y - 20; }
-    }
-    let dx = targetX - this.x, dy = targetY - this.y, dist = Math.hypot(dx, dy);
-    if (dist < 15) { this.hit(); return; }
-    let moveDist = this.speed * (dt / 1000);
-    this.x += (dx / dist) * moveDist; this.y += (dy / dist) * moveDist;
-  }
-  hit() {
-    this.active = false;
-    if (!this.target) return;
-    if (this.target.isBase) {
-      if (this.team === 0 && enemyBaseHp > 0) {
-        enemyBaseHp -= this.dmg;
-        if (enemyBaseHp <= 0) { enemyBaseHp = 0; triggerBossArrivalOrWin(); }
-      } else if (this.team === 1) {
-        baseHp -= this.dmg;
-        if (baseHp <= 0) gameOver();
-      }
-    } else if (this.target.state !== 'dead') {
-      this.target.takeDamage(this.dmg);
-    }
-  }
-  draw(ctx) {
-    if (!this.active) return;
-    ctx.save(); ctx.translate(this.x, this.y);
-    ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
-  }
-}
-
 class Entity {
   constructor(x, y, team, config) {
     this.x = x; this.y = y; this.team = team; this.config = config;
@@ -503,12 +408,11 @@ class Entity {
     this.width = 30 * (config.size || 1); this.height = 40 * (config.size || 1);
     this.range = config.range; this.speed = config.speed; this.atkSpeed = config.atkSpeed;
     this.isBoss = config.isBoss || false; this.state = 'walk'; this.attackTimer = 0; this.target = null;
-    this.color = config.color; this.shakeAmount = 0; this.stunTimer = 0;
+    this.color = config.color; this.stunTimer = 0;
   }
   draw(ctx) {
     if (this.state === 'dead') return;
-    let drawX = this.x, drawY = this.y;
-    ctx.save(); ctx.translate(drawX, drawY);
+    ctx.save(); ctx.translate(this.x, this.y);
     const img = loadedSprites[this.config.classKey];
     if (img && img.complete && img.naturalWidth) {
       let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
@@ -572,8 +476,6 @@ class Entity {
     if (this.isBoss) {
       bossHpBarContainer.style.display = 'none';
       currentBoss = null; setTimeout(() => triggerWaveClear(), 1500);
-    } else {
-      if (this.team === 1 && Math.random() < 0.08) addMana(1);
     }
   }
 }
@@ -583,36 +485,57 @@ function initSummonButtons() {
   const btnContainer = document.createElement('div');
   btnContainer.style.display = 'flex'; btnContainer.style.gap = '14px'; btnContainer.style.justifyContent = 'center';
 
+  let pData = getPlayerData();
+  let unlockedMap = pData.unlocked || { mage: false, cleric: false, archer: false };
+
   for (const key of Object.keys(CLASSES)) {
     const cls = CLASSES[key];
+    let isUnlocked = cls.defaultUnlocked || unlockedMap[key];
+
     const btn = document.createElement('div');
-    btn.className = 'summon-btn'; btn.id = `summon-${key}`; btn.onclick = () => summonAlly(key);
-    btn.innerHTML = `<div class="summon-icon" style="background-image:url('${spriteData[cls.classKey]}');"></div><div class="summon-name">${cls.name}</div><div class="summon-cost">1 💎</div>`;
+    btn.className = `summon-btn ${!isUnlocked ? 'disabled' : ''}`;
+    btn.id = `summon-${key}`;
+    btn.onclick = () => { if (isUnlocked) summonAlly(key); else alert(`此角色尚未解鎖！請前往主頁大廳的「商店 (Shop)」購買。`); };
+
+    btn.innerHTML = `
+      <div class="summon-icon" style="background-image:url('${spriteData[cls.classKey]}');"></div>
+      <div class="summon-name">${cls.name}</div>
+      <div class="summon-cost">1 🪙</div>
+      ${!isUnlocked ? '<div class="lock-badge">🔒 鎖定</div>' : ''}
+    `;
     btnContainer.appendChild(btn);
   }
   summonSection.appendChild(btnContainer);
 
-  const manaDisplay = document.createElement('div');
-  manaDisplay.className = 'mana-container';
-  manaDisplay.innerHTML = `💎 魔石: <span id="mana-text" style="margin-left: 8px;">${mana}</span>`;
-  summonSection.appendChild(manaDisplay);
+  const coinDisplay = document.createElement('div');
+  coinDisplay.className = 'coin-container';
+  coinDisplay.innerHTML = `🪙 金幣: <span id="coin-text" style="margin-left: 6px;">${getPlayerCoins()}</span>`;
+  summonSection.appendChild(coinDisplay);
   updateSummonButtonsUI();
 }
 
-function addMana(amount) { mana = Math.max(0, mana + amount); updateSummonButtonsUI(); }
-
 function updateSummonButtonsUI() {
+  let coins = getPlayerCoins();
+  let pData = getPlayerData();
+  let unlockedMap = pData.unlocked || { mage: false, cleric: false, archer: false };
+
   for (const key of Object.keys(CLASSES)) {
+    const cls = CLASSES[key];
+    let isUnlocked = cls.defaultUnlocked || unlockedMap[key];
     const btn = document.getElementById(`summon-${key}`);
-    if (btn) btn.classList.toggle('disabled', mana < 1);
+    if (btn) {
+      btn.classList.toggle('disabled', !isUnlocked || coins < 1);
+    }
   }
-  const manaText = document.getElementById('mana-text');
-  if (manaText) manaText.innerText = mana;
+  const coinText = document.getElementById('coin-text');
+  if (coinText) coinText.innerText = coins;
 }
 
 function summonAlly(classKey) {
-  if (mana >= 1 && gameState === 'PLAYING') {
-    addMana(-1);
+  let coins = getPlayerCoins();
+  if (coins >= 1 && gameState === 'PLAYING') {
+    updatePlayerCoins(coins - 1);
+    updateSummonButtonsUI();
     let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
     let ally = new Entity(90, spawnY, 0, CLASSES[classKey]);
     entities.push(ally);
@@ -630,31 +553,13 @@ function spawnEnemyMonster() {
 }
 
 function startBattleMode(mode) {
-  // 檢查 Owner 開關狀態（前端隨時攔截）
-  if (mode === 'fill' && localStorage.getItem('disable_fill') === 'true') {
-    alert('【系統提示】填充模式目前已被 Owner 暫停遊玩！');
-    return;
-  }
-  if (mode === 'mc' && localStorage.getItem('disable_mc') === 'true') {
-    alert('【系統提示】MC 選擇題模式目前已被 Owner 暫停遊玩！');
-    return;
-  }
-
   currentMode = mode;
   document.getElementById('lobby-screen').classList.add('hidden');
   document.getElementById('game-over-screen').classList.add('hidden');
   document.getElementById('victory-screen').classList.add('hidden');
-  document.getElementById('lobby-return-btn').classList.remove('hidden');
 
-  let sourcePool = globalCloudQuestions && globalCloudQuestions.length > 0 ? globalCloudQuestions : [...LOCAL_FILL_POOL, ...LOCAL_MC_POOL];
-  if (mode === 'fill') {
-    activeQuestionPool = sourcePool.filter(q => q.type === 'fill');
-    if (activeQuestionPool.length === 0) activeQuestionPool = [...LOCAL_FILL_POOL];
-  } else {
-    activeQuestionPool = sourcePool.filter(q => q.type === 'mc');
-    if (activeQuestionPool.length === 0) activeQuestionPool = [...LOCAL_MC_POOL];
-  }
-
+  let sourcePool = [...LOCAL_FILL_POOL, ...LOCAL_MC_POOL];
+  activeQuestionPool = sourcePool.filter(q => q.type === mode);
   activeQuestionPool.sort(() => Math.random() - 0.5);
   currentQuestionIndex = 0;
 
@@ -663,8 +568,8 @@ function startBattleMode(mode) {
   canvas.height = combatArea.clientHeight;
 
   gameState = 'PLAYING';
-  wave = 1; score = 0; mana = 2; correctStreak = 0;
-  entities = []; particles = []; projectiles = []; effects = []; auras = [];
+  wave = 1; score = 0; correctStreak = 0;
+  entities = []; projectiles = [];
   bossHpBarContainer.style.display = 'none';
 
   initSummonButtons();
@@ -730,8 +635,9 @@ function submitFillAnswer() {
   if (val.toLowerCase() === ans.toLowerCase()) {
     score++;
     correctStreak++;
-    let reward = correctStreak >= 2 ? 2 : 1;
-    addMana(reward);
+    let reward = correctStreak >= 2 ? 2 : 1; // 答對 1 coin, 連續答對 2 coins
+    updatePlayerCoins(getPlayerCoins() + reward);
+    updateSummonButtonsUI();
     setTimeout(nextQuestion, 320);
   } else {
     correctStreak = 0;
@@ -768,7 +674,8 @@ function submitMcAnswer(idx, btnEl) {
     score++;
     correctStreak++;
     let reward = correctStreak >= 2 ? 2 : 1;
-    addMana(reward);
+    updatePlayerCoins(getPlayerCoins() + reward);
+    updateSummonButtonsUI();
     setTimeout(nextQuestion, 450);
   } else {
     btnEl.classList.add('wrong');
@@ -784,7 +691,7 @@ function startWave() {
   isWaveClearing = false; isBossWave = (wave >= 2); bossTriggered = false;
   enemyBaseMaxHp = isBossWave ? 260 + (wave - 2) * 140 : 100;
   enemyBaseHp = enemyBaseMaxHp;
-  baseHp = baseMaxHp; hasTriggered80 = false; hasTriggered40 = false;
+  baseHp = baseMaxHp;
   spawnEnemyMonster();
 }
 
@@ -824,7 +731,7 @@ function nextWave() {
   document.getElementById('victory-screen').classList.add('hidden');
   wave++;
   victoryAudio.pause(); bgmAudio.play().catch(() => {});
-  entities = []; particles = []; projectiles = []; effects = []; auras = [];
+  entities = []; projectiles = [];
   initSummonButtons();
   const announcer = document.getElementById('wave-announcer');
   announcer.innerText = `WAVE ${wave}`; announcer.classList.add('show');
@@ -841,33 +748,15 @@ function gameOver() {
 function loop(timestamp) {
   let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
   if (gameState === 'PLAYING') {
-    // Roblox 風格背景延遲校驗：每隔 3 秒在背景自動檢查 Owner 開關狀態
-    backgroundCheckTimer += dt;
-    if (backgroundCheckTimer >= BACKGROUND_CHECK_INTERVAL) {
-      backgroundCheckTimer = 0;
-      performBackgroundValidation();
-    }
-
     enemySpawnTimer += dt;
     if (enemySpawnTimer >= 12000 && !isWaveClearing) {
       enemySpawnTimer = 0;
       spawnEnemyMonster();
     }
     entities.forEach(e => e.update(dt));
-    projectiles.forEach(p => p.update(dt)); projectiles = projectiles.filter(p => p.active);
   }
   draw();
   animationId = requestAnimationFrame(loop);
-}
-
-function performBackgroundValidation() {
-  if (currentMode === 'fill' && localStorage.getItem('disable_fill') === 'true') {
-    alert('【安全防護通知】此模式已被站長關閉，系統已將您強制返回大廳！');
-    returnToLobby();
-  } else if (currentMode === 'mc' && localStorage.getItem('disable_mc') === 'true') {
-    alert('【安全防護通知】此模式已被站長關閉，系統已將您強制返回大廳！');
-    returnToLobby();
-  }
 }
 
 function draw() {
@@ -894,7 +783,6 @@ function draw() {
   ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
 
   entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
-  projectiles.forEach(p => p.draw(ctx));
 }
 </script>
 </body>
