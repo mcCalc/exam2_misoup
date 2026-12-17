@@ -649,13 +649,26 @@
                         </div>
                     </div>
                 </div>
-                <!-- 全服玩家金幣排行榜 -->
+                <!-- 全服玩家排行榜 -->
                 <div class="subject-card rounded-xl p-5 border-4 border-[#c59b27] shadow-lg flex flex-col justify-between">
                     <div>
-                        <div class="flex justify-between items-center border-b-2 border-[#c59b27] pb-2 mb-3">
-                            <h2 class="text-lg font-bold text-[#8b0000]">🏆 全服玩家金幣排行榜</h2>
+                        <div class="flex justify-between items-center border-b-2 border-[#c59b27] pb-2 mb-2">
+                            <h2 id="lb-title" class="text-lg font-bold text-[#8b0000]">🏆 全服玩家金幣排行榜</h2>
                             <button onclick="loadLeaderboard()" class="text-xs bg-[#4a2511] text-[#fdf6e2] px-2.5 py-1 rounded font-bold">🔄 刷新</button>
                         </div>
+
+                        <!-- 排行榜分類切換列 -->
+                        <div id="lb-tabs" class="flex flex-wrap gap-1.5 mb-3">
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#d4af37] text-[#2c1810]" onclick="switchLbTab('coins', this)">🪙 金幣</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('totalCorrect', this)">🎯 總答對</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('bestStreak', this)">🔥 連對</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('bestWpm', this)">⚡ WPM</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('chi', this)">中</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('eng', this)">英</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('math', this)">數</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('gs', this)">常</button>
+                        </div>
+
                         <div id="leaderboard-list" class="space-y-2 text-sm">
                             <div class="text-center opacity-70 py-6">⏳ 正在載入雲端排行榜...</div>
                         </div>
@@ -1915,6 +1928,85 @@
             updateGlobalUI();
             saveUserData();
         };
+        let lbMetric = 'coins'; // 預設顯示金幣
+        let lbStatsMap = {}; // 存放由 GAS getLeaderboard 讀返嚟嘅成績
+
+        const LB_META = {
+            coins: {
+                title: '🏆 全服玩家金幣排行榜',
+                icon: '🪙'
+            },
+            totalCorrect: {
+                title: '🏆 全服總答對排行榜',
+                icon: '🎯'
+            },
+            bestStreak: {
+                title: '🏆 全服最高連對排行榜',
+                icon: '🔥'
+            },
+            bestWpm: {
+                title: '🏆 全服最高手速 (WPM)',
+                icon: '⚡'
+            },
+            chi: {
+                title: '🏆 中文科答對排行榜',
+                icon: '✍️'
+            },
+            eng: {
+                title: '🏆 英文科答對排行榜',
+                icon: '📖'
+            },
+            math: {
+                title: '🏆 數學科答對排行榜',
+                icon: '📐'
+            },
+            gs: {
+                title: '🏆 常識科答對排行榜',
+                icon: '🌍'
+            }
+        };
+
+        // 向 GAS 讀取 Leaderboard 分頁嘅成績
+        async function loadLbExtraStats() {
+            try {
+                const res = await fetch(`${GAS_URL}?action=getLeaderboard`);
+                const data = await res.json();
+                if (data && data.success && Array.isArray(data.list)) {
+                    lbStatsMap = {};
+                    data.list.forEach(row => {
+                        lbStatsMap[row.username] = row;
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // 切換排行按鈕
+        async function switchLbTab(metric, btn) {
+            lbMetric = metric;
+            // 更新按鈕樣式
+            document.querySelectorAll('.lb-tab').forEach(b => {
+                b.classList.remove('bg-[#d4af37]', 'text-[#2c1810]');
+                b.classList.add('bg-[#5c3a21]', 'text-[#f4e4bc]');
+            });
+            if (btn) {
+                btn.classList.remove('bg-[#5c3a21]', 'text-[#f4e4bc]');
+                btn.classList.add('bg-[#d4af37]', 'text-[#2c1810]');
+            }
+            // 如果未讀過 Leaderboard 分頁就先讀一次
+            if (metric !== 'coins' && Object.keys(lbStatsMap).length === 0) {
+                await loadLbExtraStats();
+            }
+            // 返去第 1 頁並重新 render（請將 lbPage / renderLeaderboard 換成你原本嘅變數同 function 名）
+            if (typeof lbPage !== 'undefined') lbPage = 1;
+            if (typeof renderLeaderboard === 'function') renderLeaderboard();
+        }
+
+        // 攞某個玩家喺當前排行嘅數值
+        function getLbPlayerValue(player) {
+            if (lbMetric === 'coins') return Number(player.coins) || 0;
+            const st = lbStatsMap[player.username] || {};
+            return Number(st[lbMetric]) || 0;
+        }
     </script>
 </body>
 
