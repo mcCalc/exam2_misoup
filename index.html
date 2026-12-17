@@ -540,6 +540,68 @@
             </div>
         </div>
     </div>
+    <!-- 👤 玩家個人檔案彈窗 -->
+    <div id="profile-modal" class="modal-backdrop hidden">
+        <div class="modal-container" style="max-width: 480px;">
+            <div class="modal-header">
+                <span>👤 玩家戰績檔案 (Profile)</span>
+                <button onclick="closeProfileModal()" style="background: #8b0000; color: white; border: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ 關閉</button>
+            </div>
+            <div class="p-5 bg-[#fff8e7] text-[#2c1810] space-y-4">
+                <!-- 頭部：名稱 & 等級 -->
+                <div class="flex items-center gap-4 bg-[#fdf6e2] p-4 rounded-xl border-2 border-[#c59b27]">
+                    <div class="w-14 h-14 rounded-full bg-[#3e2723] border-2 border-[#d4af37] flex items-center justify-center text-3xl">🧙</div>
+                    <div>
+                        <div id="prof-username" class="text-xl font-extrabold text-[#8b0000]">Username</div>
+                        <div id="prof-rank" class="text-xs font-bold bg-[#8b0000] text-[#fde047] px-2.5 py-0.5 rounded-full inline-block mt-1">Lv.1 見習學徒</div>
+                    </div>
+                </div>
+
+                <!-- 核心數據格 -->
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div class="bg-[#fdf6e2] p-3 rounded-xl border-2 border-[#c59b27]">
+                        <div class="text-xs font-bold text-[#5c3a21]">🪙 目前金幣</div>
+                        <div id="prof-coins" class="text-xl font-extrabold text-amber-800 mt-1">0</div>
+                    </div>
+                    <div class="bg-[#fdf6e2] p-3 rounded-xl border-2 border-[#c59b27]">
+                        <div class="text-xs font-bold text-[#5c3a21]">🎯 總答對數</div>
+                        <div id="prof-total" class="text-xl font-extrabold text-[#2e7d32] mt-1">0</div>
+                    </div>
+                    <div class="bg-[#fdf6e2] p-3 rounded-xl border-2 border-[#c59b27]">
+                        <div class="text-xs font-bold text-[#5c3a21]">🔥 最高連對</div>
+                        <div id="prof-streak" class="text-xl font-extrabold text-[#8b0000] mt-1">0</div>
+                    </div>
+                    <div class="bg-[#fdf6e2] p-3 rounded-xl border-2 border-[#c59b27]">
+                        <div class="text-xs font-bold text-[#5c3a21]">⚡ 最高手速 (WPM)</div>
+                        <div id="prof-wpm" class="text-xl font-extrabold text-blue-800 mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- 本季各科答對數 -->
+                <div class="bg-[#fdf6e2] p-3.5 rounded-xl border-2 border-[#c59b27]">
+                    <div class="text-sm font-bold text-[#8b0000] mb-2 border-b border-dashed border-[#c59b27] pb-1">📚 本季各科答對統計</div>
+                    <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold">
+                        <div class="bg-white/80 py-2 rounded-lg border border-[#c59b27]">
+                            <div>✍️ 中文</div>
+                            <div id="prof-chi" class="text-base text-[#8b0000] mt-0.5">0</div>
+                        </div>
+                        <div class="bg-white/80 py-2 rounded-lg border border-[#c59b27]">
+                            <div>📖 英文</div>
+                            <div id="prof-eng" class="text-base text-[#b45309] mt-0.5">0</div>
+                        </div>
+                        <div class="bg-white/80 py-2 rounded-lg border border-[#c59b27]">
+                            <div>📐 數學</div>
+                            <div id="prof-math" class="text-base text-[#1e40af] mt-0.5">0</div>
+                        </div>
+                        <div class="bg-white/80 py-2 rounded-lg border border-[#c59b27]">
+                            <div>🌍 常識</div>
+                            <div id="prof-gs" class="text-base text-[#2e7d32] mt-0.5">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- 左上角三橫按鈕 -->
     <button id="menu-btn" aria-label="開啟或關閉目錄與狀態列" class="fixed top-4 left-4 bg-[#5c3a21] hover:bg-[#795548] border-2 border-[#d4af37] text-[#f4e4bc] rounded-full p-3 shadow-lg flex items-center justify-center transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1145,13 +1207,40 @@
             saveUserData();
         };
         async function loadGlobalAnnouncement() {
-            try {
-                const res = await fetch(`${GAS_URL}?action=getAnnouncement`);
-                const data = await res.json();
-                if (data && data.success && data.announcement) {
-                    document.getElementById('global-marquee-text').innerText = data.announcement;
+            startSeasonAnnouncementTimer();
+        }
+
+        // 目標時間：今晚 2300 HKT (2026-12-17 23:00:00)
+        const SEASON_RESET_TIME = new Date("2026-12-17T21:00:00+08:00").getTime();
+        let normalAnnouncementText = "🎉 歡迎來到 misoup 溫習網！連對答題可發動全場雷擊，升級英雄稱霸排行榜！";
+        let seasonTimer = null;
+
+
+        function startSeasonAnnouncementTimer() {
+            const el = document.getElementById('global-marquee-text');
+            if (!el) return;
+            if (seasonTimer) clearInterval(seasonTimer);
+
+            function updateMarquee() {
+                const now = Date.now();
+                const diff = SEASON_RESET_TIME - now;
+
+                if (diff > 0) {
+                    const mins = Math.floor(diff / 60000);
+                    const secs = Math.floor((diff % 60000) / 1000);
+                    el.innerText = `📢 【重要通知】今晚 21:00 將開啟新賽季 Season 1（保留 35% 舊金幣與總答對數，重置各科答對數/英雄/星級）！距離開始仲有：${mins} 分 ${secs} 秒 ⏳`;
+                } else {
+                    // 過咗 21:00 自動轉返正常公告
+                    el.innerText = normalAnnouncementText;
+                    if (seasonTimer) {
+                        clearInterval(seasonTimer);
+                        seasonTimer = null;
+                    }
                 }
-            } catch (e) {}
+            }
+
+            updateMarquee();
+            seasonTimer = setInterval(updateMarquee, 1000);
         }
         // ==================== 每日幸運轉盤 ====================
         let wheelSpinning = false;
@@ -1361,31 +1450,83 @@
             alert("🎉 恭喜完成今日答題任務，獲得 5 枚額外金幣！");
         }
         // ==================== 全服金幣排行榜 ====================
-        let leaderboardData = [];
+        // ==================== 全服玩家多維度排行榜 ====================
+        let leaderboardData = [];      // 原本金幣排行名單
+        let lbStatsMap = {};           // 由 Leaderboard 分頁讀返嚟嘅成績
         let lbCurrentPage = 1;
         const LB_PAGE_SIZE = 6;
-        let lbCurrentCategory = "coins";
+        let lbMetric = "coins";
 
-        async function loadLeaderboard(category = "coins") {
-            lbCurrentCategory = category;
-            lbCurrentPage = 1;
+        const LB_META = {
+            coins:        { title: '🏆 全服玩家金幣排行榜', icon: '🪙' },
+            totalCorrect: { title: '🏆 全服總答對排行榜',   icon: '🎯' },
+            bestStreak:   { title: '🏆 全服最高連對排行榜', icon: '🔥' },
+            bestWpm:      { title: '🏆 全服最高手速 (WPM)', icon: '⚡' },
+            chi:          { title: '🏆 中文科答對排行榜',   icon: '✍️' },
+            eng:          { title: '🏆 英文科答對排行榜',   icon: '📖' },
+            math:         { title: '🏆 數學科答對排行榜',   icon: '📐' },
+            gs:           { title: '🏆 常識科答對排行榜',   icon: '🌍' }
+        };
+
+        async function loadLeaderboard() {
             const container = document.getElementById("leaderboard-list");
             if (!container) return;
             container.innerHTML = `<div class="text-center py-6 text-amber-900 font-bold">⏳ 正在載入雲端排行榜...</div>`;
 
             try {
-                const res = await fetch(`${GAS_URL}?action=getLeaderboard&category=${category}&limit=50`);
+                // 同時相容 data.list 同 data.leaderboard
+                const res = await fetch(`${GAS_URL}?action=getLeaderboard&category=coins&limit=50`);
                 const data = await res.json();
-                if (!data.success || !Array.isArray(data.leaderboard)) {
+                const arr = Array.isArray(data.list) ? data.list : (Array.isArray(data.leaderboard) ? data.leaderboard : null);
+
+                if (!data.success || !arr) {
                     container.innerHTML = `<div class="text-center py-6 text-red-700 font-bold">❌ 載入失敗，請稍後再試</div>`;
                     return;
                 }
-                leaderboardData = data.leaderboard;
+
+                leaderboardData = arr;
+                lbStatsMap = {};
+                arr.forEach(row => {
+                    if (row && row.username) lbStatsMap[row.username] = row;
+                });
+
+                lbCurrentPage = 1;
                 renderLeaderboardPage();
             } catch (err) {
                 console.error("Leaderboard Error：", err);
                 container.innerHTML = `<div class="text-center py-6 text-red-700 font-bold">❌ 連線失敗</div>`;
             }
+        }
+
+        async function switchLbTab(metric, btn) {
+            lbMetric = metric;
+            // 更新按鈕樣式
+            document.querySelectorAll('.lb-tab').forEach(b => {
+                b.classList.remove('bg-[#d4af37]', 'text-[#2c1810]');
+                b.classList.add('bg-[#5c3a21]', 'text-[#f4e4bc]');
+            });
+            if (btn) {
+                btn.classList.remove('bg-[#5c3a21]', 'text-[#f4e4bc]');
+                btn.classList.add('bg-[#d4af37]', 'text-[#2c1810]');
+            }
+            // 更新標題
+            const titleEl = document.getElementById('lb-title');
+            if (titleEl && LB_META[metric]) {
+                titleEl.innerText = LB_META[metric].title;
+            }
+
+            if (leaderboardData.length === 0) {
+                await loadLeaderboard();
+                return;
+            }
+            lbCurrentPage = 1;
+            renderLeaderboardPage();
+        }
+
+        function getLbPlayerValue(u) {
+            if (lbMetric === 'coins') return Number(u.coins) || 0;
+            const st = lbStatsMap[u.username] || u;
+            return Number(st[lbMetric]) || 0;
         }
 
         function changeLbPage(delta) {
@@ -1403,9 +1544,13 @@
                 return;
             }
 
-            const totalPages = Math.max(1, Math.ceil(leaderboardData.length / LB_PAGE_SIZE));
+            // 依目前揀緊嘅分類重新排序
+            const sorted = [...leaderboardData].sort((a, b) => getLbPlayerValue(b) - getLbPlayerValue(a));
+
+            const totalPages = Math.max(1, Math.ceil(sorted.length / LB_PAGE_SIZE));
             const start = (lbCurrentPage - 1) * LB_PAGE_SIZE;
-            const slice = leaderboardData.slice(start, start + LB_PAGE_SIZE);
+            const slice = sorted.slice(start, start + LB_PAGE_SIZE);
+            const icon = (LB_META[lbMetric] && LB_META[lbMetric].icon) || '🪙';
 
             const rowsHtml = slice.map((u, i) => {
                 const rank = start + i + 1;
@@ -1423,31 +1568,31 @@
                     rowStyle = "bg-gradient-to-r from-orange-200/80 to-amber-100/80 border-orange-400 shadow-sm";
                 }
 
-                const val = lbCurrentCategory === "coins" ? `🪙 ${u.coins}` : u.score;
+                const safeName = String(u.username || "").replace(/'/g, "\\'");
                 return `
-          <div class="flex items-center justify-between px-3 py-2.5 mb-2 rounded-xl border ${rowStyle}">
-            <div class="flex items-center gap-3 min-w-0">
-              ${badge}
-              <span class="font-bold text-amber-950 truncate">${u.username}</span>
-            </div>
-            <span class="font-extrabold text-amber-800 whitespace-nowrap ml-2">${val}</span>
-          </div>
-        `;
+                  <div onclick="openPlayerProfile('${safeName}')" class="flex items-center justify-between px-3 py-2.5 mb-2 rounded-xl border cursor-pointer hover:scale-[1.01] transition-transform ${rowStyle}">
+                    <div class="flex items-center gap-3 min-w-0">
+                      ${badge}
+                      <span class="font-bold text-amber-950 truncate hover:underline">${u.username}</span>
+                    </div>
+                    <span class="font-extrabold text-amber-800 whitespace-nowrap ml-2">${icon} ${getLbPlayerValue(u)}</span>
+                  </div>
+                `;
             }).join("");
 
             const pagerHtml = `
-        <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-amber-300/70">
-          <button onclick="changeLbPage(-1)" ${lbCurrentPage <= 1 ? "disabled" : ""}
-            class="px-4 py-2 rounded-xl font-bold text-sm bg-amber-800 text-amber-50 active:scale-95 disabled:opacity-40">
-            ⬅ 上一頁
-          </button>
-          <span class="text-sm font-bold text-amber-950">第 ${lbCurrentPage} / ${totalPages} 頁（共 ${leaderboardData.length} 人）</span>
-          <button onclick="changeLbPage(1)" ${lbCurrentPage >= totalPages ? "disabled" : ""}
-            class="px-4 py-2 rounded-xl font-bold text-sm bg-amber-800 text-amber-50 active:scale-95 disabled:opacity-40">
-            下一頁 ➡
-          </button>
-        </div>
-      `;
+                <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-amber-300/70">
+                  <button onclick="changeLbPage(-1)" ${lbCurrentPage <= 1 ? "disabled" : ""}
+                    class="px-4 py-2 rounded-xl font-bold text-sm bg-amber-800 text-amber-50 active:scale-95 disabled:opacity-40">
+                    ⬅ 上一頁
+                  </button>
+                  <span class="text-sm font-bold text-amber-950">第 ${lbCurrentPage} / ${totalPages} 頁（共 ${sorted.length} 人）</span>
+                  <button onclick="changeLbPage(1)" ${lbCurrentPage >= totalPages ? "disabled" : ""}
+                    class="px-4 py-2 rounded-xl font-bold text-sm bg-amber-800 text-amber-50 active:scale-95 disabled:opacity-40">
+                    下一頁 ➡
+                  </button>
+                </div>
+            `;
 
             container.innerHTML = rowsHtml + pagerHtml;
         }
@@ -1487,6 +1632,7 @@
                 msg.innerText = "連線失敗，請檢查網路！";
             }
         }
+
         async function handleLogin() {
             const u = document.getElementById('auth-username').value.trim();
             const p = document.getElementById('auth-password').value.trim();
@@ -1546,6 +1692,8 @@
             document.getElementById('player-name-display').innerText = currentUser;
             localStorage.setItem('misoup_active_user', currentUser);
             updateGlobalUI();
+            isDirty = true;          // 👈 一登入即刻強制同步一次
+            silentCloudSync();       // 👈 自動推佢上 Leaderboard
             loadLeaderboard();
             loadGlobalAnnouncement();
             loadCloudHomework();
@@ -1928,86 +2076,28 @@
             updateGlobalUI();
             saveUserData();
         };
-        let lbMetric = 'coins'; // 預設顯示金幣
-        let lbStatsMap = {}; // 存放由 GAS getLeaderboard 讀返嚟嘅成績
+    function openPlayerProfile(username) {
+            const u = lbStatsMap[username] || leaderboardData.find(x => x.username === username) || {};
+            const total = Number(u.totalCorrect) || 0;
+            const rank = getRankInfo(total);
 
-        const LB_META = {
-            coins: {
-                title: '🏆 全服玩家金幣排行榜',
-                icon: '🪙'
-            },
-            totalCorrect: {
-                title: '🏆 全服總答對排行榜',
-                icon: '🎯'
-            },
-            bestStreak: {
-                title: '🏆 全服最高連對排行榜',
-                icon: '🔥'
-            },
-            bestWpm: {
-                title: '🏆 全服最高手速 (WPM)',
-                icon: '⚡'
-            },
-            chi: {
-                title: '🏆 中文科答對排行榜',
-                icon: '✍️'
-            },
-            eng: {
-                title: '🏆 英文科答對排行榜',
-                icon: '📖'
-            },
-            math: {
-                title: '🏆 數學科答對排行榜',
-                icon: '📐'
-            },
-            gs: {
-                title: '🏆 常識科答對排行榜',
-                icon: '🌍'
-            }
-        };
+            document.getElementById('prof-username').innerText = username;
+            document.getElementById('prof-rank').innerText = `Lv.${rank.current.lv} ${rank.current.title}`;
+            document.getElementById('prof-coins').innerText = Number(u.coins) || 0;
+            document.getElementById('prof-total').innerText = total;
+            document.getElementById('prof-streak').innerText = Number(u.bestStreak) || 0;
+            document.getElementById('prof-wpm').innerText = Number(u.bestWpm) || 0;
+            document.getElementById('prof-chi').innerText = Number(u.chi) || 0;
+            document.getElementById('prof-eng').innerText = Number(u.eng) || 0;
+            document.getElementById('prof-math').innerText = Number(u.math) || 0;
+            document.getElementById('prof-gs').innerText = Number(u.gs) || 0;
 
-        // 向 GAS 讀取 Leaderboard 分頁嘅成績
-        async function loadLbExtraStats() {
-            try {
-                const res = await fetch(`${GAS_URL}?action=getLeaderboard`);
-                const data = await res.json();
-                if (data && data.success && Array.isArray(data.list)) {
-                    lbStatsMap = {};
-                    data.list.forEach(row => {
-                        lbStatsMap[row.username] = row;
-                    });
-                }
-            } catch (e) {}
+            document.getElementById('profile-modal').classList.remove('hidden');
         }
 
-        // 切換排行按鈕
-        async function switchLbTab(metric, btn) {
-            lbMetric = metric;
-            // 更新按鈕樣式
-            document.querySelectorAll('.lb-tab').forEach(b => {
-                b.classList.remove('bg-[#d4af37]', 'text-[#2c1810]');
-                b.classList.add('bg-[#5c3a21]', 'text-[#f4e4bc]');
-            });
-            if (btn) {
-                btn.classList.remove('bg-[#5c3a21]', 'text-[#f4e4bc]');
-                btn.classList.add('bg-[#d4af37]', 'text-[#2c1810]');
-            }
-            // 如果未讀過 Leaderboard 分頁就先讀一次
-            if (metric !== 'coins' && Object.keys(lbStatsMap).length === 0) {
-                await loadLbExtraStats();
-            }
-            // 返去第 1 頁並重新 render（請將 lbPage / renderLeaderboard 換成你原本嘅變數同 function 名）
-            if (typeof lbPage !== 'undefined') lbPage = 1;
-            if (typeof renderLeaderboard === 'function') renderLeaderboard();
-        }
-
-        // 攞某個玩家喺當前排行嘅數值
-        function getLbPlayerValue(player) {
-            if (lbMetric === 'coins') return Number(player.coins) || 0;
-            const st = lbStatsMap[player.username] || {};
-            return Number(st[lbMetric]) || 0;
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
         }
     </script>
 </body>
-
 </html>
