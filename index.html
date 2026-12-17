@@ -1211,7 +1211,7 @@
         }
 
         // 目標時間：今晚 2300 HKT (2026-12-17 23:00:00)
-        const SEASON_RESET_TIME = new Date("2026-12-17T21:00:00+08:00").getTime();
+        const SEASON_RESET_TIME = new Date("2026-12-17T23:00:00+08:00").getTime();
         let normalAnnouncementText = "🎉 歡迎來到 misoup 溫習網！連對答題可發動全場雷擊，升級英雄稱霸排行榜！";
         let seasonTimer = null;
 
@@ -1228,9 +1228,9 @@
                 if (diff > 0) {
                     const mins = Math.floor(diff / 60000);
                     const secs = Math.floor((diff % 60000) / 1000);
-                    el.innerText = `📢 【重要通知】今晚 21:00 將開啟新賽季 Season 1（保留 35% 舊金幣與總答對數，重置各科答對數/英雄/星級）！距離開始仲有：${mins} 分 ${secs} 秒 ⏳`;
+                    el.innerText = `📢 【重要通知】今晚 23:00 將開啟新賽季 Season 1（保留 35% 舊金幣與總答對數，重置各科答對數/英雄/星級）！距離開始仲有：${mins} 分 ${secs} 秒 ⏳`;
                 } else {
-                    // 過咗 21:00 自動轉返正常公告
+                    // 過咗 23:00 自動轉返正常公告
                     el.innerText = normalAnnouncementText;
                     if (seasonTimer) {
                         clearInterval(seasonTimer);
